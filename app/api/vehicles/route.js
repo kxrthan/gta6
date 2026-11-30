@@ -15,6 +15,7 @@ function readLocalVehicles() {
 }
 
 function writeLocalVehicles(vehicles) {
+  if (process.env.VERCEL === '1') return
   try {
     const dir = path.dirname(vehiclesFilePath)
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
@@ -120,6 +121,7 @@ export async function POST(request) {
     const finalAudio = audio_preset || audioEngine || 'v8'
 
     // Persist to Bluehost MySQL
+    let dbSuccess = false
     try {
       await query(
         `INSERT INTO vehicles (id, name, brand, category, top_speed, acceleration, handling, armor, price, description, spawn_location, cover_subtitle, badge, color, audio_preset, custom_audio_url)
@@ -159,8 +161,16 @@ export async function POST(request) {
           custom_audio_url,
         ]
       )
+      dbSuccess = true
     } catch (dbErr) {
       console.warn('MySQL vehicle save error:', dbErr.message)
+    }
+
+    if (process.env.VERCEL === '1' && !dbSuccess) {
+      return NextResponse.json(
+        { error: 'Database write operation failed. Database is unavailable for write operations on Vercel.' },
+        { status: 503 }
+      )
     }
 
     const formatted = {
@@ -221,10 +231,19 @@ export async function DELETE(request) {
 
     const vehId = String(id)
 
+    let dbSuccess = false
     try {
       await query('DELETE FROM vehicles WHERE id = ?', [vehId])
+      dbSuccess = true
     } catch (dbErr) {
       console.warn('MySQL vehicle delete error:', dbErr.message)
+    }
+
+    if (process.env.VERCEL === '1' && !dbSuccess) {
+      return NextResponse.json(
+        { error: 'Database delete operation failed. Database is unavailable for write operations on Vercel.' },
+        { status: 503 }
+      )
     }
 
     // Update local cache

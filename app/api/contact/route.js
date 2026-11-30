@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 export async function POST(request) {
   try {
     // Rate limiting: 5 contact transmissions per hour per IP
-    const rate = checkRateLimit(request, 'contact', 5, 60 * 60 * 1000)
+    const rate = await checkRateLimit(request, 'contact', 5, 60 * 60 * 1000)
     if (!rate.allowed) {
       return NextResponse.json(
         { error: 'Rate limit reached. Please wait before transmitting another message.' },

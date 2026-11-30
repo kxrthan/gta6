@@ -138,6 +138,13 @@ export async function POST(request) {
       console.warn('MySQL posts save error:', dbErr.message)
     }
 
+    if (process.env.VERCEL === '1' && !dbSuccess) {
+      return NextResponse.json(
+        { error: 'Database write operation failed. Database is unavailable for write operations on Vercel.' },
+        { status: 503 }
+      )
+    }
+
     // 2. Safe local file mirror (only if in a writable development environment)
     if (process.env.VERCEL !== '1') {
       try {
@@ -205,10 +212,19 @@ export async function DELETE(request) {
     }
 
     // 1. Delete from MySQL database (single source of truth)
+    let dbSuccess = false
     try {
       await query('DELETE FROM posts WHERE slug = ?', [slug])
+      dbSuccess = true
     } catch (dbErr) {
       console.warn('MySQL posts delete warning:', dbErr.message)
+    }
+
+    if (process.env.VERCEL === '1' && !dbSuccess) {
+      return NextResponse.json(
+        { error: 'Database delete operation failed. Database is unavailable for write operations on Vercel.' },
+        { status: 503 }
+      )
     }
 
     // 2. Safe local file unlink if writable

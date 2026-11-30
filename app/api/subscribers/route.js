@@ -41,7 +41,7 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     // Rate limit: 10 subscriptions per hour per IP
-    const rate = checkRateLimit(request, 'newsletter_sub', 10, 60 * 60 * 1000)
+    const rate = await checkRateLimit(request, 'newsletter_sub', 10, 60 * 60 * 1000)
     if (!rate.allowed) {
       return NextResponse.json(
         { error: 'Too many subscription attempts. Please try again later.' },

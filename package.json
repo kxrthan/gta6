@@ -9,6 +9,9 @@
     "lint": "next lint",
     "new-post": "node scripts/new-post.js"
   },
+  "engines": {
+    "node": ">=18.17.0"
+  },
   "dependencies": {
     "@tailwindcss/typography": "^0.5.20",
     "date-fns": "^4.4.0",

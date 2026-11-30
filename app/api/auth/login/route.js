@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 export async function POST(request) {
   try {
     // 1. Persistent IP Rate Limiting: 5 attempts per 15 minutes
-    const rate = checkRateLimit(request, 'auth_login', 5, 15 * 60 * 1000)
+    const rate = await checkRateLimit(request, 'auth_login', 5, 15 * 60 * 1000)
     if (!rate.allowed) {
       return NextResponse.json(
         {

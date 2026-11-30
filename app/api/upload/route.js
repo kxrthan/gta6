@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
-import fs from 'fs/promises'
 import path from 'path'
 import crypto from 'crypto'
 import { query } from '@/lib/db'
+import { uploadMedia } from '@/lib/storage'
 
 export const dynamic = 'force-dynamic'
 
@@ -114,41 +114,31 @@ export async function POST(req) {
     const randomSuffix = crypto.randomBytes(6).toString('hex')
     const fileName = `${Date.now()}-${randomSuffix}-${cleanBase || 'upload'}${ext}`
 
-    let publicUrl = `/images/posts/${fileName}`
-
-    // 5. Check if remote Bluehost upload endpoint is configured
-    const remoteUploadEndpoint = process.env.BLUEHOST_UPLOAD_ENDPOINT
-    const storageSecret = process.env.STORAGE_SECRET
-
-    if (remoteUploadEndpoint) {
-      try {
-        const remoteForm = new FormData()
-        remoteForm.append('file', new Blob([buffer], { type: detectedMime }), fileName)
-        remoteForm.append('secret', storageSecret || '')
-
-        const remoteRes = await fetch(remoteUploadEndpoint, {
-          method: 'POST',
-          body: remoteForm,
-        })
-        const remoteData = await remoteRes.json()
-        if (remoteData.url) {
-          publicUrl = remoteData.url
-        }
-      } catch (remoteErr) {
-        console.warn('Remote Bluehost upload failed, falling back to local storage:', remoteErr.message)
+    // 5. Upload via persistent storage abstraction (Cloudinary, Bluehost endpoint, Vercel Blob, or local dev)
+    let uploadResult
+    try {
+      uploadResult = await uploadMedia({
+        buffer,
+        fileName,
+        mimeType: detectedMime,
+      })
+    } catch (storageErr) {
+      if (storageErr.code === 'STORAGE_NOT_CONFIGURED') {
+        return NextResponse.json(
+          {
+            error: 'Persistent storage not configured.',
+            message: storageErr.message,
+          },
+          { status: 503 }
+        )
       }
-    } else {
-      // Local/server storage
-      try {
-        const uploadDir = path.join(process.cwd(), 'public', 'images', 'posts')
-        await fs.mkdir(uploadDir, { recursive: true })
-        const filePath = path.join(uploadDir, fileName)
-        await fs.writeFile(filePath, buffer)
-      } catch (fsErr) {
-        // If filesystem is read-only (e.g. Vercel Lambda without external storage configured)
-        console.warn('Filesystem write warning:', fsErr.message)
-      }
+      return NextResponse.json(
+        { error: `Storage upload failed: ${storageErr.message}` },
+        { status: 502 }
+      )
     }
+
+    const publicUrl = uploadResult.url
 
     // 6. Record media asset in Bluehost MySQL database
     try {
@@ -166,6 +156,7 @@ export async function POST(req) {
       fileName,
       fileSize: buffer.length,
       mimeType: detectedMime,
+      provider: uploadResult.provider,
     })
   } catch (error) {
     console.error('File upload error:', error)

@@ -19,6 +19,7 @@ function readCheats() {
 }
 
 function writeCheats(cheats) {
+  if (process.env.VERCEL === '1') return
   try {
     const dir = path.dirname(cheatsFilePath)
     if (!fs.existsSync(dir)) {
@@ -123,6 +124,7 @@ export async function POST(request) {
     writeCheats(updatedCheats)
 
     // Sync to Bluehost MySQL
+    let dbSuccess = false
     try {
       if (id) {
         await query(
@@ -162,8 +164,16 @@ export async function POST(request) {
           cheatData.id = res.insertId
         }
       }
+      dbSuccess = true
     } catch (dbErr) {
       console.warn('MySQL cheats sync warning:', dbErr.message)
+    }
+
+    if (process.env.VERCEL === '1' && !dbSuccess) {
+      return NextResponse.json(
+        { error: 'Database write operation failed. Database is unavailable for write operations on Vercel.' },
+        { status: 503 }
+      )
     }
 
     return NextResponse.json({
@@ -195,10 +205,19 @@ export async function DELETE(request) {
 
     writeCheats(updatedCheats)
 
+    let dbSuccess = false
     try {
       await query('DELETE FROM cheats WHERE id = ?', [Number(id)])
+      dbSuccess = true
     } catch (dbErr) {
       console.warn('MySQL cheats delete warning:', dbErr.message)
+    }
+
+    if (process.env.VERCEL === '1' && !dbSuccess) {
+      return NextResponse.json(
+        { error: 'Database delete operation failed. Database is unavailable for write operations on Vercel.' },
+        { status: 503 }
+      )
     }
 
     return NextResponse.json({
