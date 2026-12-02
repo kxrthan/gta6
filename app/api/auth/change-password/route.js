@@ -1,23 +1,16 @@
 import { NextResponse } from 'next/server'
-import { verifySessionToken, findAdminUser, verifyPassword, hashPassword } from '@/lib/auth'
-import { query } from '@/lib/db'
+import { requireAdmin, findAdminUser, verifyPassword, hashPassword } from '@/lib/auth'
+import { getSupabaseAdmin } from '@/lib/supabase'
 
 export const dynamic = 'force-dynamic'
 
 export async function POST(request) {
   try {
-    const cookie = request.cookies.get('gta_admin_session')?.value
-    const authHeader = request.headers.get('authorization')
-    const token = cookie || (authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null)
-
-    if (!token) {
-      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
+    const auth = requireAdmin(request)
+    if (!auth.ok) {
+      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status })
     }
-
-    const payload = verifySessionToken(token)
-    if (!payload || !payload.username) {
-      return NextResponse.json({ success: false, error: 'Invalid or expired session' }, { status: 401 })
-    }
+    const payload = auth.session
 
     const body = await request.json()
     const { currentPassword, newPassword, newUsername } = body
@@ -49,20 +42,35 @@ export async function POST(request) {
     const newHash = hashPassword(newPassword)
     const targetUsername = newUsername && newUsername.trim() ? newUsername.trim().toLowerCase() : user.username
 
-    await query(
-      'UPDATE admin_users SET password_hash = ?, username = ? WHERE id = ?',
-      [newHash, targetUsername, user.id]
-    )
+    const supabase = getSupabaseAdmin()
+    if (!supabase) {
+      return NextResponse.json(
+        { success: false, error: 'Database admin client is not configured.' },
+        { status: 503 }
+      )
+    }
+
+    const { error: updateErr } = await supabase
+      .from('admin_users')
+      .update({
+        password_hash: newHash,
+        username: targetUsername,
+      })
+      .eq('id', user.id)
+
+    if (updateErr) {
+      throw new Error(updateErr.message)
+    }
 
     return NextResponse.json({
       success: true,
-      message: 'Admin credentials updated successfully in Bluehost MySQL database!',
+      message: 'Admin credentials updated successfully in Supabase database!',
       username: targetUsername,
     })
   } catch (error) {
     console.error('Change password error:', error)
     return NextResponse.json(
-      { success: false, error: 'Database error while updating password' },
+      { success: false, error: 'Database error while updating password: ' + error.message },
       { status: 500 }
     )
   }

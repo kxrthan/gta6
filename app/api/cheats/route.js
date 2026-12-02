@@ -1,7 +1,9 @@
 import fs from 'fs'
 import path from 'path'
 import { NextResponse } from 'next/server'
-import { query } from '@/lib/db'
+import { revalidatePath } from 'next/cache'
+import { getSupabase, getSupabaseAdmin } from '@/lib/supabase'
+import { requireAdmin, sanitizeText } from '@/lib/auth'
 
 const cheatsFilePath = path.join(process.cwd(), 'data', 'cheats.json')
 
@@ -32,41 +34,49 @@ function writeCheats(cheats) {
 }
 
 export async function GET() {
-  try {
-    const rows = await query('SELECT * FROM cheats WHERE active = 1 ORDER BY id ASC')
-    if (rows && rows.length > 0) {
-      const fallbackCheats = readCheats()
-      const mapped = rows
-        .filter((r) => !r.name.toLowerCase().startsWith('audit'))
-        .map((r) => {
-          const fallback = fallbackCheats.find((fc) => fc.name === r.name)
-          return {
-            id: r.id,
-            name: r.name,
-            category: r.category || fallback?.category || 'Player',
-            effect: r.effect || fallback?.effect || '',
-            description: fallback?.description || r.effect || '',
-            ps5: r.code_ps || fallback?.ps5 || '',
-            xbox: r.code_xbox || fallback?.xbox || '',
-            pc: r.code_pc || fallback?.pc || null,
-            combo: fallback?.combo || r.code_ps || r.code_xbox || '',
-            warning: fallback?.warning || 'Using cheats disables Trophies and Achievements for the active session',
-            active: Boolean(r.active !== 0),
-          }
-        })
+  const supabase = getSupabase()
+  if (supabase) {
+    try {
+      const { data: rows, error } = await supabase
+        .from('cheats')
+        .select('*')
+        .eq('active', true)
+        .order('id', { ascending: true })
 
-      const unique = []
-      const seen = new Set()
-      for (const c of mapped) {
-        if (!seen.has(c.name.toLowerCase())) {
-          seen.add(c.name.toLowerCase())
-          unique.push(c)
+      if (!error && rows && rows.length > 0) {
+        const fallbackCheats = readCheats()
+        const mapped = rows
+          .filter((r) => !r.name.toLowerCase().startsWith('audit'))
+          .map((r) => {
+            const fallback = fallbackCheats.find((fc) => fc.name === r.name)
+            return {
+              id: r.id,
+              name: r.name,
+              category: r.category || fallback?.category || 'Player',
+              effect: r.effect || fallback?.effect || '',
+              description: fallback?.description || r.effect || '',
+              ps5: r.code_ps || fallback?.ps5 || '',
+              xbox: r.code_xbox || fallback?.xbox || '',
+              pc: r.code_pc || fallback?.pc || null,
+              combo: fallback?.combo || r.code_ps || r.code_xbox || '',
+              warning: fallback?.warning || 'Using cheats disables Trophies and Achievements for the active session',
+              active: Boolean(r.active !== false),
+            }
+          })
+
+        const unique = []
+        const seen = new Set()
+        for (const c of mapped) {
+          if (!seen.has(c.name.toLowerCase())) {
+            seen.add(c.name.toLowerCase())
+            unique.push(c)
+          }
         }
+        return NextResponse.json({ success: true, cheats: unique })
       }
-      return NextResponse.json({ success: true, cheats: unique })
+    } catch (dbErr) {
+      console.warn('Supabase cheats fetch warning, using local file:', dbErr.message)
     }
-  } catch (dbErr) {
-    console.warn('MySQL cheats fetch warning, using local file:', dbErr.message)
   }
 
   const fallback = readCheats().filter((c) => !c.name.toLowerCase().startsWith('audit'))
@@ -75,7 +85,16 @@ export async function GET() {
 
 export async function POST(request) {
   try {
+    const auth = requireAdmin(request)
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status })
+    }
+
     const body = await request.json()
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
+    }
+
     const {
       id,
       name,
@@ -89,92 +108,87 @@ export async function POST(request) {
       warning = null,
     } = body
 
-    if (!name || !name.trim()) {
+    if (typeof name !== 'string' || !name.trim()) {
       return NextResponse.json({ error: 'Cheat name is required' }, { status: 400 })
+    }
+
+    const parsedId = id !== undefined && id !== null && id !== '' ? Number(id) : null
+    if (parsedId !== null && (!Number.isInteger(parsedId) || parsedId <= 0)) {
+      return NextResponse.json({ error: 'Invalid cheat ID' }, { status: 400 })
     }
 
     const currentCheats = readCheats()
 
     const cheatData = {
-      id: id ? Number(id) : Date.now(),
-      name: name.trim(),
-      category: category.trim() || 'Player',
-      effect: effect ? effect.trim() : (description ? description.trim() : ''),
-      description: description ? description.trim() : (effect ? effect.trim() : ''),
-      ps5: ps5 ? ps5.trim() : '',
-      xbox: xbox ? xbox.trim() : '',
-      pc: pc ? pc.trim() : null,
-      combo: combo ? combo.trim() : '',
-      warning: warning ? warning.trim() : null,
+      id: parsedId || Date.now(),
+      name: sanitizeText(name, 120),
+      category: sanitizeText(String(category || 'Player'), 60) || 'Player',
+      effect: sanitizeText(String(effect || description || ''), 500),
+      description: sanitizeText(String(description || effect || ''), 500),
+      ps5: sanitizeText(String(ps5 || ''), 120),
+      xbox: sanitizeText(String(xbox || ''), 120),
+      pc: pc ? sanitizeText(String(pc), 120) : null,
+      combo: sanitizeText(String(combo || ''), 200),
+      warning: warning ? sanitizeText(String(warning), 250) : null,
     }
 
-    let updatedCheats
-    const existingIndex = id ? currentCheats.findIndex((c) => Number(c.id) === Number(id)) : -1
-
-    if (existingIndex >= 0) {
-      updatedCheats = [...currentCheats]
-      updatedCheats[existingIndex] = {
-        ...currentCheats[existingIndex],
-        ...cheatData,
-      }
-    } else {
-      updatedCheats = [cheatData, ...currentCheats]
-    }
-
-    writeCheats(updatedCheats)
-
-    // Sync to Bluehost MySQL
+    // Sync to Supabase using privileged server client
     let dbSuccess = false
-    try {
-      if (id) {
-        await query(
-          `INSERT INTO cheats (id, name, effect, category, code_ps, code_xbox, code_pc)
-           VALUES (?, ?, ?, ?, ?, ?, ?)
-           ON DUPLICATE KEY UPDATE
-             name = VALUES(name),
-             effect = VALUES(effect),
-             category = VALUES(category),
-             code_ps = VALUES(code_ps),
-             code_xbox = VALUES(code_xbox),
-             code_pc = VALUES(code_pc)`,
-          [
-            Number(id),
-            cheatData.name,
-            cheatData.effect || cheatData.description || '',
-            cheatData.category || 'Player',
-            cheatData.ps5 || '',
-            cheatData.xbox || '',
-            cheatData.pc || '',
-          ]
-        )
-      } else {
-        const res = await query(
-          `INSERT INTO cheats (name, effect, category, code_ps, code_xbox, code_pc)
-           VALUES (?, ?, ?, ?, ?, ?)`,
-          [
-            cheatData.name,
-            cheatData.effect || cheatData.description || '',
-            cheatData.category || 'Player',
-            cheatData.ps5 || '',
-            cheatData.xbox || '',
-            cheatData.pc || '',
-          ]
-        )
-        if (res.insertId) {
-          cheatData.id = res.insertId
+    const supabase = getSupabaseAdmin()
+
+    if (supabase) {
+      try {
+        const payload = {
+          name: cheatData.name,
+          effect: cheatData.effect || cheatData.description || '',
+          category: cheatData.category || 'Player',
+          code_ps: cheatData.ps5 || '',
+          code_xbox: cheatData.xbox || '',
+          code_pc: cheatData.pc || '',
+          active: true,
         }
+        if (parsedId) {
+          payload.id = parsedId
+        }
+
+        const { data, error } = await supabase.from('cheats').upsert(payload).select('id').maybeSingle()
+
+        if (!error) {
+          dbSuccess = true
+          if (data?.id) {
+            cheatData.id = data.id
+          }
+        } else {
+          console.warn('Supabase cheats sync error:', error.message)
+        }
+      } catch (dbErr) {
+        console.warn('Supabase cheats sync warning:', dbErr.message)
       }
-      dbSuccess = true
-    } catch (dbErr) {
-      console.warn('MySQL cheats sync warning:', dbErr.message)
     }
 
-    if (process.env.VERCEL === '1' && !dbSuccess) {
+    if ((process.env.VERCEL === '1' || process.env.NODE_ENV === 'production') && !dbSuccess) {
       return NextResponse.json(
-        { error: 'Database write operation failed. Database is unavailable for write operations on Vercel.' },
+        { error: 'Database write operation failed. Supabase admin client unavailable.' },
         { status: 503 }
       )
     }
+
+    let updatedCheats = currentCheats
+    if (process.env.VERCEL !== '1' && process.env.NODE_ENV !== 'production') {
+      const existingIndex = parsedId ? currentCheats.findIndex((c) => Number(c.id) === parsedId) : -1
+      if (existingIndex >= 0) {
+        updatedCheats = [...currentCheats]
+        updatedCheats[existingIndex] = { ...currentCheats[existingIndex], ...cheatData }
+      } else {
+        updatedCheats = [cheatData, ...currentCheats]
+      }
+      writeCheats(updatedCheats)
+    }
+
+    try {
+      revalidatePath('/')
+      revalidatePath('/cheats')
+    } catch (e) {}
 
     return NextResponse.json({
       success: true,
@@ -188,6 +202,11 @@ export async function POST(request) {
 
 export async function DELETE(request) {
   try {
+    const auth = requireAdmin(request)
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status })
+    }
+
     const { searchParams } = new URL(request.url)
     let id = searchParams.get('id')
 
@@ -200,29 +219,48 @@ export async function DELETE(request) {
       return NextResponse.json({ error: 'Cheat ID is required' }, { status: 400 })
     }
 
-    const currentCheats = readCheats()
-    const updatedCheats = currentCheats.filter((c) => Number(c.id) !== Number(id))
-
-    writeCheats(updatedCheats)
-
-    let dbSuccess = false
-    try {
-      await query('DELETE FROM cheats WHERE id = ?', [Number(id)])
-      dbSuccess = true
-    } catch (dbErr) {
-      console.warn('MySQL cheats delete warning:', dbErr.message)
+    const numId = Number(id)
+    if (!Number.isInteger(numId) || numId <= 0) {
+      return NextResponse.json({ error: 'Invalid cheat ID' }, { status: 400 })
     }
 
-    if (process.env.VERCEL === '1' && !dbSuccess) {
+    let dbSuccess = false
+    const supabase = getSupabaseAdmin()
+
+    if (supabase) {
+      try {
+        const { error } = await supabase.from('cheats').delete().eq('id', numId)
+        if (!error) {
+          dbSuccess = true
+        } else {
+          console.warn('Supabase cheats delete error:', error.message)
+        }
+      } catch (dbErr) {
+        console.warn('Supabase cheats delete warning:', dbErr.message)
+      }
+    }
+
+    if ((process.env.VERCEL === '1' || process.env.NODE_ENV === 'production') && !dbSuccess) {
       return NextResponse.json(
-        { error: 'Database delete operation failed. Database is unavailable for write operations on Vercel.' },
+        { error: 'Database delete operation failed. Supabase admin client unavailable.' },
         { status: 503 }
       )
     }
 
+    const currentCheats = readCheats()
+    const updatedCheats = currentCheats.filter((c) => Number(c.id) !== numId)
+    if (process.env.VERCEL !== '1' && process.env.NODE_ENV !== 'production') {
+      writeCheats(updatedCheats)
+    }
+
+    try {
+      revalidatePath('/')
+      revalidatePath('/cheats')
+    } catch (e) {}
+
     return NextResponse.json({
       success: true,
-      message: `Cheat #${id} deleted`,
+      message: `Cheat #${numId} deleted`,
       cheats: updatedCheats,
     })
   } catch (error) {

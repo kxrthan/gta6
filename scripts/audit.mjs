@@ -32,8 +32,8 @@ async function runFullProductionAudit() {
     report('Admin Auth Exception', false, e.message)
   }
 
-  // 2. Article Creation, Editing & Publishing (MySQL Source of Truth)
-  console.log('\n--- 2. Testing Article Persistence (MySQL) ---')
+  // 2. Article Creation, Editing & Publishing (Database Source of Truth)
+  console.log('\n--- 2. Testing Article Persistence (Supabase) ---')
   const testSlug = 'prod-audit-article-' + Date.now()
   try {
     // Create Draft
@@ -52,7 +52,7 @@ async function runFullProductionAudit() {
       }),
     })
     const createData = await createRes.json()
-    report('Article Create (Draft) in MySQL', createData.success === true, `Slug: ${testSlug}`)
+    report('Article Create (Draft) in Database', createData.success === true, `Slug: ${testSlug}`)
 
     // Verify Draft is NOT visible on public blog
     const blogRes1 = await fetch('http://localhost:3000/blog')
@@ -87,7 +87,7 @@ async function runFullProductionAudit() {
     // Cleanup: Delete Article
     const delRes = await fetch(`http://localhost:3000/api/posts?slug=${testSlug}`, { method: 'DELETE' })
     const delData = await delRes.json()
-    report('Article Delete from MySQL', delData.success === true)
+    report('Article Delete from Database', delData.success === true)
   } catch (e) {
     report('Article Lifecycle Exception', false, e.message)
   }
@@ -114,7 +114,7 @@ async function runFullProductionAudit() {
       }),
     })
     const createVehData = await createVehRes.json()
-    report('Vehicle Create in MySQL', createVehData.success === true)
+    report('Vehicle Create in Database', createVehData.success === true)
 
     // Update
     const updateVehRes = await fetch('http://localhost:3000/api/vehicles', {
@@ -129,11 +129,11 @@ async function runFullProductionAudit() {
       }),
     })
     const updateVehData = await updateVehRes.json()
-    report('Vehicle Update in MySQL', updateVehData.success === true)
+    report('Vehicle Update in Database', updateVehData.success === true)
 
     // Delete
     const delVehRes = await fetch(`http://localhost:3000/api/vehicles?id=${testVehId}`, { method: 'DELETE' })
-    report('Vehicle Delete from MySQL', delVehRes.status === 200)
+    report('Vehicle Delete from Database', delVehRes.status === 200)
   } catch (e) {
     report('Vehicle Lifecycle Exception', false, e.message)
   }

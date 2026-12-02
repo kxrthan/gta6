@@ -9,7 +9,9 @@ import PostClientView from '@/components/blog/PostClientView'
 import PostCard from '@/components/ui/PostCard'
 import DispatchImage from '@/components/blog/DispatchImage'
 
-export const dynamicParams = true // Enable on-demand SSR/ISR for new articles created after deployment
+export const dynamic = 'force-dynamic'
+export const dynamicParams = true
+export const revalidate = 0
 
 const mdxComponents = {
   DispatchImage,

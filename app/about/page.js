@@ -193,7 +193,7 @@ export default function AboutPage() {
               <span className="text-gray-500 text-[10px]">60FPS UI Physics</span>
             </div>
             <div className="p-3 rounded-lg bg-gta-dark border border-gta-border">
-              <span className="text-white block font-bold">MySQL + ISR</span>
+              <span className="text-white block font-bold">Supabase + ISR</span>
               <span className="text-gray-500 text-[10px]">60s Cache Invalidation</span>
             </div>
           </div>

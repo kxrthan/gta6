@@ -1,36 +1,39 @@
 import { NextResponse } from 'next/server'
-import { query } from '@/lib/db'
-import { isValidEmail, sanitizeText, verifySessionToken } from '@/lib/auth'
+import { getSupabaseAdmin } from '@/lib/supabase'
+import { isValidEmail, sanitizeText, requireAdmin } from '@/lib/auth'
 import { checkRateLimit } from '@/lib/rateLimit'
 
 export const dynamic = 'force-dynamic'
 
-function isAuthorizedAdmin(request) {
-  const cookie = request.cookies.get('gta_admin_session')?.value
-  const authHeader = request.headers.get('authorization')
-  const token = cookie || (authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null)
-  return verifySessionToken(token)
-}
-
 export async function GET(request) {
   try {
-    // Only authenticated admin can view the subscribers email list
-    const session = isAuthorizedAdmin(request)
-    if (!session) {
-      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 })
+    const auth = requireAdmin(request)
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status })
     }
 
-    const rows = await query(
-      'SELECT id, email, source, status, DATE_FORMAT(created_at, "%Y-%m-%d") as date, created_at FROM subscribers ORDER BY id DESC'
-    )
+    const supabase = getSupabaseAdmin()
+    if (!supabase) {
+      return NextResponse.json({ success: true, subscribers: [] })
+    }
+
+    const { data: rows, error } = await supabase
+      .from('subscribers')
+      .select('id, email, source, status, created_at')
+      .order('id', { ascending: false })
+
+    if (error) {
+      return NextResponse.json({ error: 'Failed to retrieve subscribers: ' + error.message }, { status: 500 })
+    }
+
     return NextResponse.json({
       success: true,
-      subscribers: rows.map((r) => ({
+      subscribers: (rows || []).map((r) => ({
         id: r.id,
         email: r.email,
         source: r.source || 'Website Footer',
         status: r.status || 'Active',
-        date: r.date || new Date(r.created_at || Date.now()).toISOString().split('T')[0],
+        date: new Date(r.created_at || Date.now()).toISOString().split('T')[0],
       })),
     })
   } catch (error) {
@@ -40,8 +43,13 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
-    // Rate limit: 10 subscriptions per hour per IP
     const rate = await checkRateLimit(request, 'newsletter_sub', 10, 60 * 60 * 1000)
+    if (rate.misconfigured) {
+      return NextResponse.json(
+        { error: rate.error || 'Rate limiting service unavailable.' },
+        { status: 503 }
+      )
+    }
     if (!rate.allowed) {
       return NextResponse.json(
         { error: 'Too many subscription attempts. Please try again later.' },
@@ -60,26 +68,61 @@ export async function POST(request) {
     const cleanSource = sanitizeText(source, 100)
     const cleanStatus = sanitizeText(status, 50) || 'Active'
 
-    // Check if already subscribed
-    const existing = await query('SELECT id FROM subscribers WHERE email = ? LIMIT 1', [cleanEmail])
-    if (existing && existing.length > 0) {
+    const supabase = getSupabaseAdmin()
+    if (!supabase) {
+      if (process.env.VERCEL === '1' || process.env.NODE_ENV === 'production') {
+        return NextResponse.json(
+          { error: 'Subscription service unavailable. Server database credentials not configured.' },
+          { status: 503 }
+        )
+      }
       return NextResponse.json({
         success: true,
-        message: 'Already registered in Vice City Intelligence Safehouse.',
-        id: existing[0].id,
+        id: Date.now(),
+        subscriber: {
+          id: Date.now(),
+          email: cleanEmail,
+          source: cleanSource,
+          status: cleanStatus,
+          date: new Date().toISOString().split('T')[0],
+        },
       })
     }
 
-    const result = await query(
-      'INSERT INTO subscribers (email, source, status, created_at) VALUES (?, ?, ?, NOW())',
-      [cleanEmail, cleanSource, cleanStatus]
-    )
+    // Check if already subscribed
+    const { data: existing } = await supabase
+      .from('subscribers')
+      .select('id')
+      .eq('email', cleanEmail)
+      .maybeSingle()
+
+    if (existing) {
+      return NextResponse.json({
+        success: true,
+        message: 'Already registered in Vice City Intelligence Safehouse.',
+        id: existing.id,
+      })
+    }
+
+    const { data: result, error } = await supabase
+      .from('subscribers')
+      .insert({
+        email: cleanEmail,
+        source: cleanSource,
+        status: cleanStatus,
+      })
+      .select('id')
+      .single()
+
+    if (error) {
+      return NextResponse.json({ error: 'Subscription failed: ' + error.message }, { status: 500 })
+    }
 
     return NextResponse.json({
       success: true,
-      id: result.insertId,
+      id: result?.id,
       subscriber: {
-        id: result.insertId,
+        id: result?.id,
         email: cleanEmail,
         source: cleanSource,
         status: cleanStatus,
@@ -93,9 +136,9 @@ export async function POST(request) {
 
 export async function DELETE(request) {
   try {
-    const session = isAuthorizedAdmin(request)
-    if (!session) {
-      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 })
+    const auth = requireAdmin(request)
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status })
     }
 
     const { searchParams } = new URL(request.url)
@@ -112,10 +155,17 @@ export async function DELETE(request) {
       return NextResponse.json({ error: 'ID or email is required' }, { status: 400 })
     }
 
-    if (id) {
-      await query('DELETE FROM subscribers WHERE id = ?', [Number(id)])
-    } else if (email) {
-      await query('DELETE FROM subscribers WHERE email = ?', [email.trim().toLowerCase()])
+    const supabase = getSupabaseAdmin()
+    if (supabase) {
+      if (id) {
+        const numId = Number(id)
+        if (!Number.isInteger(numId) || numId <= 0) {
+          return NextResponse.json({ error: 'Invalid subscriber ID' }, { status: 400 })
+        }
+        await supabase.from('subscribers').delete().eq('id', numId)
+      } else if (email) {
+        await supabase.from('subscribers').delete().eq('email', String(email).trim().toLowerCase())
+      }
     }
 
     return NextResponse.json({ success: true })

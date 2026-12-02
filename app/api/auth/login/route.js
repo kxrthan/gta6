@@ -8,6 +8,15 @@ export async function POST(request) {
   try {
     // 1. Persistent IP Rate Limiting: 5 attempts per 15 minutes
     const rate = await checkRateLimit(request, 'auth_login', 5, 15 * 60 * 1000)
+    if (rate.misconfigured) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: rate.error || 'Authentication rate limiting service unavailable.',
+        },
+        { status: 503 }
+      )
+    }
     if (!rate.allowed) {
       return NextResponse.json(
         {
@@ -49,7 +58,7 @@ export async function POST(request) {
       )
     }
 
-    // Update last login timestamp in MySQL
+    // Update last login timestamp in Supabase
     if (user.id) {
       await updateAdminLastLogin(user.id)
     }

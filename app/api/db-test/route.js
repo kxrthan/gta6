@@ -1,21 +1,17 @@
 import { NextResponse } from 'next/server'
-import { testConnection } from '@/lib/db'
-import { verifySessionToken } from '@/lib/auth'
+import { testConnection } from '@/lib/supabase'
+import { requireAdmin } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request) {
   // Security hardening: in production, require authenticated admin session to prevent internal reconnaissance
   if (process.env.NODE_ENV === 'production') {
-    const cookie = request.cookies.get('gta_admin_session')?.value
-    const authHeader = request.headers.get('authorization')
-    const token = cookie || (authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null)
-    const session = verifySessionToken(token)
-
-    if (!session) {
+    const auth = requireAdmin(request)
+    if (!auth.ok) {
       return NextResponse.json(
-        { error: 'Unauthorized: Admin authentication required to test database diagnostics.' },
-        { status: 401 }
+        { error: auth.error },
+        { status: auth.status }
       )
     }
   }

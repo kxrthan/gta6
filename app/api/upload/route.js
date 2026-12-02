@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server'
 import path from 'path'
 import crypto from 'crypto'
-import { query } from '@/lib/db'
-import { uploadMedia } from '@/lib/storage'
+import { getSupabaseAdmin } from '@/lib/supabase'
+import { uploadMedia, deleteMedia } from '@/lib/storage'
+import { requireAdmin } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,7 +19,7 @@ const ALLOWED_MIME_TYPES = {
 const FORBIDDEN_EXTENSIONS = [
   '.php', '.phtml', '.php3', '.php4', '.php5', '.phps',
   '.exe', '.sh', '.bat', '.cmd', '.com', '.vbs', '.js', '.mjs',
-  '.html', '.htm', '.svg', '.xml', '.cgi', '.pl', '.py'
+  '.html', '.htm', '.svg', '.xml', '.cgi', '.pl', '.py',
 ]
 
 // Verify file magic bytes against actual content to prevent disguised executables
@@ -51,7 +52,7 @@ function verifyImageMagicBytes(buffer) {
     return 'image/webp'
   }
 
-  // AVIF: .... ftyp avif / avis
+  // AVIF: .... ftyp avif / avis / mif1
   const ftyp = buffer.toString('ascii', 4, 8)
   const brand = buffer.toString('ascii', 8, 12)
   if (ftyp === 'ftyp' && (brand === 'avif' || brand === 'avis' || brand === 'mif1')) {
@@ -63,6 +64,11 @@ function verifyImageMagicBytes(buffer) {
 
 export async function POST(req) {
   try {
+    const auth = requireAdmin(req)
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status })
+    }
+
     const formData = await req.formData()
     const file = formData.get('file')
 
@@ -99,10 +105,11 @@ export async function POST(req) {
       )
     }
 
-    // 4. Generate unique, collision-proof filename
-    const ext = rawExt && ALLOWED_MIME_TYPES[detectedMime].includes(rawExt)
-      ? rawExt
-      : ALLOWED_MIME_TYPES[detectedMime][0]
+    // 4. Generate unique, collision-proof filename (prevents overwrites)
+    const ext =
+      rawExt && ALLOWED_MIME_TYPES[detectedMime].includes(rawExt)
+        ? rawExt
+        : ALLOWED_MIME_TYPES[detectedMime][0]
 
     const originalName = file.name || 'image'
     const cleanBase = path
@@ -111,10 +118,10 @@ export async function POST(req) {
       .replace(/[^a-z0-9_-]/g, '-')
       .slice(0, 30)
 
-    const randomSuffix = crypto.randomBytes(6).toString('hex')
+    const randomSuffix = crypto.randomBytes(8).toString('hex')
     const fileName = `${Date.now()}-${randomSuffix}-${cleanBase || 'upload'}${ext}`
 
-    // 5. Upload via persistent storage abstraction (Cloudinary, Bluehost endpoint, Vercel Blob, or local dev)
+    // 5. Upload via Supabase Storage ('blog-media') or configured fallback
     let uploadResult
     try {
       uploadResult = await uploadMedia({
@@ -140,14 +147,19 @@ export async function POST(req) {
 
     const publicUrl = uploadResult.url
 
-    // 6. Record media asset in Bluehost MySQL database
-    try {
-      await query(
-        'INSERT INTO media (filename, url, file_size, mime_type, created_at) VALUES (?, ?, ?, ?, NOW())',
-        [fileName, publicUrl, buffer.length, detectedMime]
-      )
-    } catch (dbErr) {
-      console.warn('MySQL media log warning:', dbErr.message)
+    // 6. Record media asset in Supabase database using privileged server client
+    const supabase = getSupabaseAdmin()
+    if (supabase) {
+      try {
+        await supabase.from('media').insert({
+          filename: fileName,
+          url: publicUrl,
+          file_size: buffer.length,
+          mime_type: detectedMime,
+        })
+      } catch (dbErr) {
+        console.warn('Supabase media log warning:', dbErr.message)
+      }
     }
 
     return NextResponse.json({
@@ -161,5 +173,72 @@ export async function POST(req) {
   } catch (error) {
     console.error('File upload error:', error)
     return NextResponse.json({ error: error.message || 'Upload failed' }, { status: 500 })
+  }
+}
+
+export async function DELETE(req) {
+  try {
+    const auth = requireAdmin(req)
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status })
+    }
+
+    const { searchParams } = new URL(req.url)
+    let fileName = searchParams.get('fileName') || searchParams.get('filename')
+    if (!fileName) {
+      const body = await req.json().catch(() => ({}))
+      fileName = body.fileName || body.filename
+    }
+
+    if (!fileName || typeof fileName !== 'string') {
+      return NextResponse.json({ error: 'fileName is required' }, { status: 400 })
+    }
+
+    const cleanName = path.basename(fileName.trim())
+    if (cleanName !== fileName.trim() || cleanName.includes('..') || !/^[a-zA-Z0-9._-]+$/.test(cleanName)) {
+      return NextResponse.json({ error: 'Invalid fileName format' }, { status: 400 })
+    }
+
+    // Verify media record exists in DB before deleting (prevents arbitrary object deletions)
+    const supabase = getSupabaseAdmin()
+    if (supabase) {
+      const { data: existingMedia, error: lookupErr } = await supabase
+        .from('media')
+        .select('id, filename')
+        .eq('filename', cleanName)
+        .maybeSingle()
+
+      if (lookupErr) {
+        return NextResponse.json({ error: 'Media lookup failed' }, { status: 500 })
+      }
+      if (!existingMedia) {
+        return NextResponse.json({ error: 'Media asset not found' }, { status: 404 })
+      }
+    }
+
+    let deleteResult
+    try {
+      deleteResult = await deleteMedia(cleanName)
+    } catch (storageErr) {
+      if (storageErr.code === 'STORAGE_NOT_CONFIGURED') {
+        return NextResponse.json(
+          { error: 'Persistent storage not configured.', message: storageErr.message },
+          { status: 503 }
+        )
+      }
+      return NextResponse.json({ error: `Storage delete failed: ${storageErr.message}` }, { status: 502 })
+    }
+
+    if (supabase) {
+      await supabase.from('media').delete().eq('filename', cleanName)
+    }
+
+    return NextResponse.json({
+      success: true,
+      ...deleteResult,
+    })
+  } catch (error) {
+    console.error('File delete error:', error)
+    return NextResponse.json({ error: error.message || 'Delete failed' }, { status: 500 })
   }
 }

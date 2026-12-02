@@ -528,13 +528,14 @@ export default function AdminPage() {
       .finally(() => setIsAuthChecking(false))
   }, [])
 
-  // Check Bluehost MySQL status
+  // Check Supabase database status (only after authentication)
   useEffect(() => {
+    if (!isAuthenticated) return
     fetch('/api/db-test')
       .then((res) => res.json())
       .then((data) => setDbStatus(data))
       .catch(() => setDbStatus({ success: false }))
-  }, [])
+  }, [isAuthenticated])
 
   // Modals State
   const [isPostModalOpen, setIsPostModalOpen] = useState(false)
@@ -597,17 +598,18 @@ export default function AdminPage() {
       .catch(() => {})
   }, [])
 
-  // Load dynamically saved subscribers from backend API / database
+  // Load dynamically saved subscribers from backend API / database (only after authentication)
   useEffect(() => {
+    if (!isAuthenticated) return
     fetch('/api/subscribers')
-      .then((res) => res.json())
+      .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data.subscribers) {
+        if (data?.subscribers) {
           setSubscribers(data.subscribers)
         }
       })
       .catch(() => {})
-  }, [])
+  }, [isAuthenticated])
 
   // Comprehensive Vehicle Form State
   const [isVehicleModalOpen, setIsVehicleModalOpen] = useState(false)
@@ -692,7 +694,7 @@ export default function AdminPage() {
     addToast('🔒 Session terminated. Terminal locked.', 'info', 2500)
   }
 
-  // Change admin password in Bluehost MySQL
+  // Change admin password in Supabase
   const handleChangePassword = async (e) => {
     e.preventDefault()
     if (changePassForm.newPassword !== changePassForm.confirmPassword) {
@@ -717,7 +719,7 @@ export default function AdminPage() {
       })
       const data = await res.json()
       if (data.success) {
-        addToast(data.message || 'Credentials updated in MySQL database!', 'mission', 4000)
+        addToast(data.message || 'Credentials updated in Supabase database!', 'mission', 4000)
         setIsChangePassOpen(false)
         setChangePassForm({ currentPassword: '', newUsername: '', newPassword: '', confirmPassword: '' })
         if (data.username) {
@@ -782,7 +784,7 @@ export default function AdminPage() {
     setIsVehicleModalOpen(true)
   }
 
-  // Vehicle Actions: Save (Create or Update with MySQL persistence)
+  // Vehicle Actions: Save (Create or Update with Supabase persistence)
   const handleSaveVehicle = async (e) => {
     e.preventDefault()
     if (!vehicleForm.name) return
@@ -939,13 +941,20 @@ export default function AdminPage() {
     }
 
     try {
-      await fetch('/api/posts', {
+      const res = await fetch('/api/posts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(postPayload),
       })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.success) {
+        addToast(data.error || 'Unauthorized or failed to save article.', 'error', 3500)
+        return
+      }
     } catch (err) {
-      console.warn('API save fallback:', err)
+      console.warn('API save error:', err)
+      addToast('Network error while saving article.', 'error', 3500)
+      return
     }
 
     if (editingPost) {
@@ -968,8 +977,16 @@ export default function AdminPage() {
     if (confirm(`Delete "${title}"?`)) {
       if (slug) {
         try {
-          await fetch(`/api/posts?slug=${slug}`, { method: 'DELETE' })
-        } catch (err) {}
+          const res = await fetch(`/api/posts?slug=${slug}`, { method: 'DELETE' })
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}))
+            addToast(errData.error || 'Failed to delete article.', 'error', 3000)
+            return
+          }
+        } catch (err) {
+          addToast('Network error while deleting article.', 'error', 3000)
+          return
+        }
       }
       setPosts(posts.filter((p) => p.id !== id))
       addToast(`🗑️ Article deleted.`, 'cheat', 2500)
@@ -1237,12 +1254,12 @@ export default function AdminPage() {
           {dbStatus?.success ? (
             <div className="px-3 py-1.5 rounded-xl bg-black/80 border border-emerald-500/40 text-xs font-mono text-emerald-400 hidden sm:flex items-center gap-2 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>BLUEHOST MYSQL: ONLINE</span>
+              <span>SUPABASE: ONLINE</span>
             </div>
           ) : (
             <div className="px-3 py-1.5 rounded-xl bg-black/80 border border-yellow-500/40 text-xs font-mono text-yellow-400 hidden sm:flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-yellow-400" />
-              <span>BLUEHOST MYSQL: CONNECTING...</span>
+              <span>SUPABASE: CONNECTING...</span>
             </div>
           )}
 
@@ -1256,7 +1273,7 @@ export default function AdminPage() {
           <button
             onClick={() => setIsChangePassOpen(true)}
             className="text-xs font-heading tracking-wider px-3.5 py-2 rounded-xl bg-gta-card border border-gta-border hover:border-gta-teal text-gray-300 hover:text-gta-teal transition-colors flex items-center gap-1.5"
-            title="Change Admin Password in MySQL Database"
+            title="Change Admin Password in Supabase Database"
           >
             <Key size={13} />
             <span className="hidden md:inline">CHANGE PASSWORD</span>
@@ -1882,16 +1899,16 @@ export default function AdminPage() {
             </div>
           </div>
 
-          {/* MySQL Database Admin User Details Card */}
+          {/* Supabase Database Admin User Details Card */}
           <div className="card-gta p-6 border-gta-pink/50 bg-gradient-to-r from-[#0d0f22] to-[#120a1c]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
               <div>
                 <h3 className="font-heading text-2xl text-white flex items-center gap-2">
                   <Shield size={22} className="text-gta-pink" />
-                  ADMINISTRATOR ACCOUNT (BLUEHOST MYSQL)
+                  ADMINISTRATOR ACCOUNT (SUPABASE)
                 </h3>
                 <p className="text-xs text-gray-400 font-body mt-1">
-                  Secure admin authentication backed by the <code className="text-gta-teal font-mono">admin_users</code> table in Bluehost MySQL.
+                  Secure admin authentication backed by the <code className="text-gta-teal font-mono">admin_users</code> table in Supabase.
                 </p>
               </div>
 
@@ -1961,7 +1978,7 @@ export default function AdminPage() {
             </div>
 
             <p className="text-xs text-gray-400 font-body mb-5 leading-relaxed">
-              Updates your administrative credentials directly in the remote Bluehost MySQL database table (<code className="text-gta-teal font-mono">admin_users</code>) using salted scrypt hashing.
+              Updates your administrative credentials directly in the remote Supabase database table (<code className="text-gta-teal font-mono">admin_users</code>) using salted scrypt hashing.
             </p>
 
             <form onSubmit={handleChangePassword} className="space-y-4">
