@@ -1,7 +1,7 @@
 import { getCheats } from '@/lib/data'
 import CheatsClientPage from './CheatsClientPage'
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6fanpage.com'
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6nexa.com'
 
 export const metadata = {
   title: {

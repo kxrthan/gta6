@@ -7,13 +7,13 @@ export const metadata = {
   description:
     'Explore the full GTA 6 map of Leonida and Vice City. Interactive tactical GPS radar with confirmed landmarks, airports, precincts, and coordinate intel.',
   alternates: {
-    canonical: 'https://gta6fanpage.com/map',
+    canonical: 'https://gta6nexa.com/map',
   },
   openGraph: {
     title: 'GTA 6 Interactive Map – Leonida & Vice City Satellite Radar',
     description:
       'Explore the full GTA 6 map of Leonida and Vice City. Interactive tactical GPS radar with confirmed landmarks, airports, precincts, and coordinate intel.',
-    url: 'https://gta6fanpage.com/map',
+    url: 'https://gta6nexa.com/map',
     siteName: 'GTA 6 Fan Hub',
     locale: 'en_US',
     type: 'website',
@@ -43,16 +43,16 @@ export default function MapPage() {
     '@graph': [
       {
         '@type': 'WebPage',
-        '@id': 'https://gta6fanpage.com/map#webpage',
-        url: 'https://gta6fanpage.com/map',
+        '@id': 'https://gta6nexa.com/map#webpage',
+        url: 'https://gta6nexa.com/map',
         name: 'GTA 6 Interactive Map – Leonida & Vice City Satellite Radar',
         description:
           'Explore the full GTA 6 map of Leonida and Vice City. Interactive tactical GPS radar with confirmed landmarks, airports, precincts, and coordinate intel.',
         isPartOf: {
           '@type': 'WebSite',
-          '@id': 'https://gta6fanpage.com/#website',
+          '@id': 'https://gta6nexa.com/#website',
           name: 'GTA 6 Fan Hub',
-          url: 'https://gta6fanpage.com',
+          url: 'https://gta6nexa.com',
         },
         breadcrumb: {
           '@type': 'BreadcrumbList',
@@ -61,13 +61,13 @@ export default function MapPage() {
               '@type': 'ListItem',
               position: 1,
               name: 'Home',
-              item: 'https://gta6fanpage.com',
+              item: 'https://gta6nexa.com',
             },
             {
               '@type': 'ListItem',
               position: 2,
               name: 'Interactive Map',
-              item: 'https://gta6fanpage.com/map',
+              item: 'https://gta6nexa.com/map',
             },
           ],
         },

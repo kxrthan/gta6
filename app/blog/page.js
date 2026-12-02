@@ -8,13 +8,13 @@ export const metadata = {
   description:
     'Read the latest daily GTA 6 blog posts, trailer analysis, mission guides, and Vice City gameplay tips from verified sources.',
   alternates: {
-    canonical: 'https://gta6fanpage.com/blog',
+    canonical: 'https://gta6nexa.com/blog',
   },
   openGraph: {
     title: 'GTA 6 Blog & Daily Dispatches | News, Guides & Vice City Intel',
     description:
       'Read the latest daily GTA 6 blog posts, trailer analysis, mission guides, and Vice City gameplay tips from verified sources.',
-    url: 'https://gta6fanpage.com/blog',
+    url: 'https://gta6nexa.com/blog',
     siteName: 'GTA 6 Fan Hub',
     locale: 'en_US',
     type: 'website',
@@ -47,16 +47,16 @@ export default async function BlogPage() {
     '@graph': [
       {
         '@type': 'CollectionPage',
-        '@id': 'https://gta6fanpage.com/blog#webpage',
-        url: 'https://gta6fanpage.com/blog',
+        '@id': 'https://gta6nexa.com/blog#webpage',
+        url: 'https://gta6nexa.com/blog',
         name: 'GTA 6 Blog & Daily Dispatches | News, Guides & Vice City Intel',
         description:
           'Read the latest daily GTA 6 blog posts, trailer analysis, mission guides, and Vice City gameplay tips from verified sources.',
         isPartOf: {
           '@type': 'WebSite',
-          '@id': 'https://gta6fanpage.com/#website',
+          '@id': 'https://gta6nexa.com/#website',
           name: 'GTA 6 Fan Hub',
-          url: 'https://gta6fanpage.com',
+          url: 'https://gta6nexa.com',
         },
         breadcrumb: {
           '@type': 'BreadcrumbList',
@@ -65,13 +65,13 @@ export default async function BlogPage() {
               '@type': 'ListItem',
               position: 1,
               name: 'Home',
-              item: 'https://gta6fanpage.com',
+              item: 'https://gta6nexa.com',
             },
             {
               '@type': 'ListItem',
               position: 2,
               name: 'Blog',
-              item: 'https://gta6fanpage.com/blog',
+              item: 'https://gta6nexa.com/blog',
             },
           ],
         },

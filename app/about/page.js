@@ -8,13 +8,13 @@ export const metadata = {
   description:
     'About GTA 6 Fan Hub: An independent fan publication dedicated to Grand Theft Auto VI. Read our editorial standards, accuracy policies, and trademark notice.',
   alternates: {
-    canonical: 'https://gta6fanpage.com/about',
+    canonical: 'https://gta6nexa.com/about',
   },
   openGraph: {
     title: 'About GTA 6 Fan Hub – Mission, Editorial Policy & Disclaimer',
     description:
       'About GTA 6 Fan Hub: An independent fan publication dedicated to Grand Theft Auto VI. Read our editorial standards, accuracy policies, and trademark notice.',
-    url: 'https://gta6fanpage.com/about',
+    url: 'https://gta6nexa.com/about',
     siteName: 'GTA 6 Fan Hub',
     locale: 'en_US',
     type: 'website',
@@ -65,16 +65,16 @@ export default function AboutPage() {
     '@graph': [
       {
         '@type': 'AboutPage',
-        '@id': 'https://gta6fanpage.com/about#webpage',
-        url: 'https://gta6fanpage.com/about',
+        '@id': 'https://gta6nexa.com/about#webpage',
+        url: 'https://gta6nexa.com/about',
         name: 'About GTA 6 Fan Hub – Mission, Editorial Policy & Disclaimer',
         description:
           'About GTA 6 Fan Hub: An independent fan publication dedicated to Grand Theft Auto VI. Read our editorial standards, accuracy policies, and trademark notice.',
         isPartOf: {
           '@type': 'WebSite',
-          '@id': 'https://gta6fanpage.com/#website',
+          '@id': 'https://gta6nexa.com/#website',
           name: 'GTA 6 Fan Hub',
-          url: 'https://gta6fanpage.com',
+          url: 'https://gta6nexa.com',
         },
         breadcrumb: {
           '@type': 'BreadcrumbList',
@@ -83,25 +83,25 @@ export default function AboutPage() {
               '@type': 'ListItem',
               position: 1,
               name: 'Home',
-              item: 'https://gta6fanpage.com',
+              item: 'https://gta6nexa.com',
             },
             {
               '@type': 'ListItem',
               position: 2,
               name: 'About',
-              item: 'https://gta6fanpage.com/about',
+              item: 'https://gta6nexa.com/about',
             },
           ],
         },
       },
       {
         '@type': 'Organization',
-        '@id': 'https://gta6fanpage.com/#organization',
+        '@id': 'https://gta6nexa.com/#organization',
         name: 'GTA 6 Fan Hub',
-        url: 'https://gta6fanpage.com',
+        url: 'https://gta6nexa.com',
         logo: {
           '@type': 'ImageObject',
-          url: 'https://gta6fanpage.com/images/gta6-hero.jpg',
+          url: 'https://gta6nexa.com/images/gta6-hero.jpg',
           width: 1200,
           height: 630,
         },

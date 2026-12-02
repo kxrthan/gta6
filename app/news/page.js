@@ -10,13 +10,13 @@ export const metadata = {
   description:
     'Stay ahead with verified GTA 6 news, official Rockstar Games announcements, release schedule updates, trailer breakdowns, and confirmed features.',
   alternates: {
-    canonical: 'https://gta6fanpage.com/news',
+    canonical: 'https://gta6nexa.com/news',
   },
   openGraph: {
     title: 'GTA 6 News & Rockstar Games Updates – Daily Intel & Leaks',
     description:
       'Stay ahead with verified GTA 6 news, official Rockstar Games announcements, release schedule updates, trailer breakdowns, and confirmed features.',
-    url: 'https://gta6fanpage.com/news',
+    url: 'https://gta6nexa.com/news',
     siteName: 'GTA 6 Fan Hub',
     locale: 'en_US',
     type: 'website',
@@ -77,16 +77,16 @@ export default async function NewsPage() {
     '@graph': [
       {
         '@type': 'CollectionPage',
-        '@id': 'https://gta6fanpage.com/news#webpage',
-        url: 'https://gta6fanpage.com/news',
+        '@id': 'https://gta6nexa.com/news#webpage',
+        url: 'https://gta6nexa.com/news',
         name: 'GTA 6 News & Rockstar Games Updates – Daily Intel & Leaks',
         description:
           'Stay ahead with verified GTA 6 news, official Rockstar Games announcements, release schedule updates, trailer breakdowns, and confirmed features.',
         isPartOf: {
           '@type': 'WebSite',
-          '@id': 'https://gta6fanpage.com/#website',
+          '@id': 'https://gta6nexa.com/#website',
           name: 'GTA 6 Fan Hub',
-          url: 'https://gta6fanpage.com',
+          url: 'https://gta6nexa.com',
         },
         breadcrumb: {
           '@type': 'BreadcrumbList',
@@ -95,13 +95,13 @@ export default async function NewsPage() {
               '@type': 'ListItem',
               position: 1,
               name: 'Home',
-              item: 'https://gta6fanpage.com',
+              item: 'https://gta6nexa.com',
             },
             {
               '@type': 'ListItem',
               position: 2,
               name: 'News',
-              item: 'https://gta6fanpage.com/news',
+              item: 'https://gta6nexa.com/news',
             },
           ],
         },

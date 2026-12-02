@@ -18,13 +18,13 @@ export const metadata = {
   description:
     'Explore GTA 6 news, Vice City guides, cheat codes, vehicle information, characters and map updates. Your independent GTA 6 fan resource.',
   alternates: {
-    canonical: 'https://gta6fanpage.com',
+    canonical: 'https://gta6nexa.com',
   },
   openGraph: {
     title: 'GTA 6 Fan Hub – News, Guides, Cheats, Vehicles & Map',
     description:
       'Explore GTA 6 news, Vice City guides, cheat codes, vehicle information, characters and map updates. Your independent GTA 6 fan resource.',
-    url: 'https://gta6fanpage.com',
+    url: 'https://gta6nexa.com',
     siteName: 'GTA 6 Fan Hub',
     locale: 'en_US',
     type: 'website',
@@ -58,9 +58,9 @@ export default async function HomePage() {
     '@graph': [
       {
         '@type': 'WebSite',
-        '@id': 'https://gta6fanpage.com/#website',
+        '@id': 'https://gta6nexa.com/#website',
         name: 'GTA 6 Fan Hub',
-        url: 'https://gta6fanpage.com',
+        url: 'https://gta6nexa.com',
         description:
           'Explore GTA 6 news, Vice City guides, cheat codes, vehicle information, characters and map updates. Your independent GTA 6 fan resource.',
         inLanguage: 'en-US',
@@ -68,33 +68,33 @@ export default async function HomePage() {
           '@type': 'SearchAction',
           target: {
             '@type': 'EntryPoint',
-            urlTemplate: 'https://gta6fanpage.com/blog?q={search_term_string}',
+            urlTemplate: 'https://gta6nexa.com/blog?q={search_term_string}',
           },
           'query-input': 'required name=search_term_string',
         },
       },
       {
         '@type': 'Organization',
-        '@id': 'https://gta6fanpage.com/#organization',
+        '@id': 'https://gta6nexa.com/#organization',
         name: 'GTA 6 Fan Hub',
-        url: 'https://gta6fanpage.com',
+        url: 'https://gta6nexa.com',
         logo: {
           '@type': 'ImageObject',
-          url: 'https://gta6fanpage.com/images/gta6-hero.jpg',
+          url: 'https://gta6nexa.com/images/gta6-hero.jpg',
           width: 1200,
           height: 630,
         },
       },
       {
         '@type': 'WebPage',
-        '@id': 'https://gta6fanpage.com/#webpage',
-        url: 'https://gta6fanpage.com',
+        '@id': 'https://gta6nexa.com/#webpage',
+        url: 'https://gta6nexa.com',
         name: 'GTA 6 Fan Hub – News, Guides, Cheats, Vehicles & Map',
         description:
           'Explore GTA 6 news, Vice City guides, cheat codes, vehicle information, characters and map updates. Your independent GTA 6 fan resource.',
         isPartOf: {
           '@type': 'WebSite',
-          '@id': 'https://gta6fanpage.com/#website',
+          '@id': 'https://gta6nexa.com/#website',
         },
         about: {
           '@type': 'VideoGame',
@@ -109,7 +109,7 @@ export default async function HomePage() {
               '@type': 'ListItem',
               position: 1,
               name: 'Home',
-              item: 'https://gta6fanpage.com',
+              item: 'https://gta6nexa.com',
             },
           ],
         },

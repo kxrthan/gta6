@@ -2,7 +2,7 @@ import RSS from 'rss'
 import { getPublishedPosts } from '@/lib/posts'
 
 export async function GET() {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6fanpage.com'
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6nexa.com'
   const posts = await getPublishedPosts()
 
   const feed = new RSS({
@@ -11,8 +11,8 @@ export async function GET() {
     feed_url: `${baseUrl}/rss.xml`,
     site_url: baseUrl,
     image_url: `${baseUrl}/og-image.png`,
-    managingEditor: 'editor@gta6fanpage.com (GTA 6 Fan Hub Editorial)',
-    webMaster: 'admin@gta6fanpage.com',
+    managingEditor: 'editor@gta6nexa.com (GTA 6 Fan Hub Editorial)',
+    webMaster: 'admin@gta6nexa.com',
     copyright: `${new Date().getFullYear()} GTA 6 Fan Hub`,
     language: 'en-US',
     pubDate: new Date().toUTCString(),

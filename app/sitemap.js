@@ -1,7 +1,7 @@
 import { getPublishedPosts } from '@/lib/posts'
 
 export default async function sitemap() {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6fanpage.com'
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6nexa.com'
   const posts = await getPublishedPosts()
 
   // Fixed stable audit date for static routes to prevent volatile timestamps on unchanged content

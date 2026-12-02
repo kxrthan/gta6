@@ -7,13 +7,13 @@ export const metadata = {
   description:
     'Contact the GTA 6 Fan Hub editorial team. Submit verified GTA 6 news tips, cheat code corrections, partnership inquiries, or general feedback.',
   alternates: {
-    canonical: 'https://gta6fanpage.com/contact',
+    canonical: 'https://gta6nexa.com/contact',
   },
   openGraph: {
     title: 'Contact GTA 6 Fan Hub – Submit News Tips & Feedback',
     description:
       'Contact the GTA 6 Fan Hub editorial team. Submit verified GTA 6 news tips, cheat code corrections, partnership inquiries, or general feedback.',
-    url: 'https://gta6fanpage.com/contact',
+    url: 'https://gta6nexa.com/contact',
     siteName: 'GTA 6 Fan Hub',
     locale: 'en_US',
     type: 'website',
@@ -43,16 +43,16 @@ export default function ContactPage() {
     '@graph': [
       {
         '@type': 'ContactPage',
-        '@id': 'https://gta6fanpage.com/contact#webpage',
-        url: 'https://gta6fanpage.com/contact',
+        '@id': 'https://gta6nexa.com/contact#webpage',
+        url: 'https://gta6nexa.com/contact',
         name: 'Contact GTA 6 Fan Hub – Submit News Tips & Feedback',
         description:
           'Contact the GTA 6 Fan Hub editorial team. Submit verified GTA 6 news tips, cheat code corrections, partnership inquiries, or general feedback.',
         isPartOf: {
           '@type': 'WebSite',
-          '@id': 'https://gta6fanpage.com/#website',
+          '@id': 'https://gta6nexa.com/#website',
           name: 'GTA 6 Fan Hub',
-          url: 'https://gta6fanpage.com',
+          url: 'https://gta6nexa.com',
         },
         breadcrumb: {
           '@type': 'BreadcrumbList',
@@ -61,13 +61,13 @@ export default function ContactPage() {
               '@type': 'ListItem',
               position: 1,
               name: 'Home',
-              item: 'https://gta6fanpage.com',
+              item: 'https://gta6nexa.com',
             },
             {
               '@type': 'ListItem',
               position: 2,
               name: 'Contact',
-              item: 'https://gta6fanpage.com/contact',
+              item: 'https://gta6nexa.com/contact',
             },
           ],
         },

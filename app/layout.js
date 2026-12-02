@@ -22,7 +22,7 @@ const inter = Inter({
 })
 
 export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6fanpage.com'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6nexa.com'),
   title: {
     default: 'GTA 6 Fan Hub | News, Cheats, Guides & Vice City Intel',
     template: '%s | GTA 6 Fan Hub',
@@ -34,7 +34,7 @@ export const metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6fanpage.com',
+    url: process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6nexa.com',
     siteName: 'GTA 6 Fan Hub',
     title: 'GTA 6 Fan Hub | News, Cheats, Guides & Vice City Intel',
     description: 'Your ultimate source for GTA 6 news, cheat codes, guides, and blog posts.',

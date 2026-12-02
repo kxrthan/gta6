@@ -31,7 +31,7 @@ export async function generateMetadata({ params }) {
     return { title: 'Post Not Found | GTA 6 Fan Hub' }
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6fanpage.com'
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6nexa.com'
   const canonicalUrl = `${baseUrl}/blog/${post.slug}`
   const ogImageUrl = post.coverImage?.startsWith('http')
     ? post.coverImage
@@ -101,7 +101,7 @@ export default async function SinglePostPage({ params }) {
     .filter((p) => p.slug !== post.slug && p.category === post.category)
     .slice(0, 3)
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6fanpage.com'
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6nexa.com'
   const articleUrl = `${baseUrl}/blog/${post.slug}`
   const imageUrl = post.coverImage?.startsWith('http')
     ? post.coverImage

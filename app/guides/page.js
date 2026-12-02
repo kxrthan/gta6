@@ -10,13 +10,13 @@ export const metadata = {
   description:
     'Master Vice City with verified GTA 6 walkthroughs, weapon management tips, mission preparation, safehouse locations, and gameplay strategies.',
   alternates: {
-    canonical: 'https://gta6fanpage.com/guides',
+    canonical: 'https://gta6nexa.com/guides',
   },
   openGraph: {
     title: 'GTA 6 Guides, Tips & Walkthroughs – Vice City Strategy',
     description:
       'Master Vice City with verified GTA 6 walkthroughs, weapon management tips, mission preparation, safehouse locations, and gameplay strategies.',
-    url: 'https://gta6fanpage.com/guides',
+    url: 'https://gta6nexa.com/guides',
     siteName: 'GTA 6 Fan Hub',
     locale: 'en_US',
     type: 'website',
@@ -92,16 +92,16 @@ export default async function GuidesPage() {
     '@graph': [
       {
         '@type': 'CollectionPage',
-        '@id': 'https://gta6fanpage.com/guides#webpage',
-        url: 'https://gta6fanpage.com/guides',
+        '@id': 'https://gta6nexa.com/guides#webpage',
+        url: 'https://gta6nexa.com/guides',
         name: 'GTA 6 Guides, Tips & Walkthroughs – Vice City Strategy',
         description:
           'Master Vice City with verified GTA 6 walkthroughs, weapon management tips, mission preparation, safehouse locations, and gameplay strategies.',
         isPartOf: {
           '@type': 'WebSite',
-          '@id': 'https://gta6fanpage.com/#website',
+          '@id': 'https://gta6nexa.com/#website',
           name: 'GTA 6 Fan Hub',
-          url: 'https://gta6fanpage.com',
+          url: 'https://gta6nexa.com',
         },
         breadcrumb: {
           '@type': 'BreadcrumbList',
@@ -110,20 +110,20 @@ export default async function GuidesPage() {
               '@type': 'ListItem',
               position: 1,
               name: 'Home',
-              item: 'https://gta6fanpage.com',
+              item: 'https://gta6nexa.com',
             },
             {
               '@type': 'ListItem',
               position: 2,
               name: 'Guides',
-              item: 'https://gta6fanpage.com/guides',
+              item: 'https://gta6nexa.com/guides',
             },
           ],
         },
       },
       {
         '@type': 'FAQPage',
-        '@id': 'https://gta6fanpage.com/guides#faq',
+        '@id': 'https://gta6nexa.com/guides#faq',
         mainEntity: faqs.map((f) => ({
           '@type': 'Question',
           name: f.q,
