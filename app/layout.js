@@ -7,6 +7,9 @@ import NewsTicker from '@/components/ui/NewsTicker'
 import BackToTop from '@/components/ui/BackToTop'
 import { ToastProvider } from '@/components/ui/Toast'
 import { MapModalProvider } from '@/components/ui/MapModalContext'
+import { ConsentProvider } from '@/components/analytics/ConsentContext'
+import CookieConsentBanner from '@/components/analytics/CookieConsentBanner'
+import CookiePreferencesModal from '@/components/analytics/CookiePreferencesModal'
 import GoogleAnalyticsGate from '@/components/analytics/GoogleAnalyticsGate'
 
 const bebasNeue = Bebas_Neue({
@@ -64,19 +67,23 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${bebasNeue.variable} ${inter.variable} dark`} suppressHydrationWarning>
       <body className="bg-gta-dark text-white antialiased min-h-screen selection:bg-gta-pink selection:text-white">
-        <ToastProvider>
-          <MapModalProvider>
-            <LoadingScreen />
-            <NewsTicker />
-            <Navbar />
-            <div className="pt-24 min-h-screen flex flex-col justify-between">
-              <main className="flex-grow">{children}</main>
-              <Footer />
-            </div>
-            <BackToTop />
-          </MapModalProvider>
-        </ToastProvider>
-        <GoogleAnalyticsGate />
+        <ConsentProvider>
+          <ToastProvider>
+            <MapModalProvider>
+              <LoadingScreen />
+              <NewsTicker />
+              <Navbar />
+              <div className="pt-24 min-h-screen flex flex-col justify-between">
+                <main className="flex-grow">{children}</main>
+                <Footer />
+              </div>
+              <BackToTop />
+            </MapModalProvider>
+          </ToastProvider>
+          <CookieConsentBanner />
+          <CookiePreferencesModal />
+          <GoogleAnalyticsGate />
+        </ConsentProvider>
       </body>
     </html>
   )

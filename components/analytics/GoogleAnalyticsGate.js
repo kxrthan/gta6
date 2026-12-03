@@ -1,25 +1,18 @@
 'use client'
 
-import { useEffect, useLayoutEffect } from 'react'
-import { usePathname } from 'next/navigation'
 import { GoogleAnalytics } from '@next/third-parties/google'
-
-const GA_MEASUREMENT_ID = 'G-DE10S64YR9'
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
+import { GA_MEASUREMENT_ID, useConsent } from '@/components/analytics/ConsentContext'
 
 /**
- * Loads Google Analytics 4 across public routes while excluding /admin
- * so admin dashboard and login activity are never tracked.
+ * Conservative Consent Mode v2 gate for GA4:
+ * - Never loads the GA4 script or sends events before explicit opt-in.
+ * - Never loads or tracks on /admin routes.
+ * - Keeps analytics_storage denied and ga-disable synchronized when consent is withdrawn.
  */
 export default function GoogleAnalyticsGate() {
-  const pathname = usePathname()
-  const isAdminRoute = Boolean(pathname?.startsWith('/admin'))
+  const { analyticsGranted, isAdminRoute } = useConsent()
 
-  useIsomorphicLayoutEffect(() => {
-    window[`ga-disable-${GA_MEASUREMENT_ID}`] = isAdminRoute
-  }, [isAdminRoute])
-
-  if (isAdminRoute) {
+  if (isAdminRoute || !analyticsGranted) {
     return null
   }
 

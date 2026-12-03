@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import CookieSettingsButton from '@/components/analytics/CookieSettingsButton'
 
 const footerLinks = {
   content: [
@@ -13,6 +14,8 @@ const footerLinks = {
     { href: '/map', label: 'Vice City Map' },
     { href: '/about', label: 'About Project' },
     { href: '/contact', label: 'Contact Command' },
+    { href: '/privacy-policy', label: 'Privacy Policy' },
+    { href: '/cookie-policy', label: 'Cookie Policy' },
   ],
 }
 
@@ -99,6 +102,9 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <CookieSettingsButton />
+              </li>
             </ul>
 
             <h3 className="font-heading text-sm text-gta-teal mb-3 tracking-widest uppercase">
@@ -140,7 +146,14 @@ export default function Footer() {
           <p className="text-gray-500 text-xs text-center sm:text-left">
             © {new Date().getFullYear()} GTA 6 Fan Hub · Built for Vice City Fans Worldwide.
           </p>
-          <div className="flex gap-6 text-xs text-gray-500 font-heading tracking-wider">
+          <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-gray-500 font-heading tracking-wider">
+            <Link href="/privacy-policy" className="hover:text-gta-teal transition-colors">
+              PRIVACY POLICY
+            </Link>
+            <Link href="/cookie-policy" className="hover:text-gta-teal transition-colors">
+              COOKIE POLICY
+            </Link>
+            <CookieSettingsButton className="hover:text-gta-teal transition-colors uppercase font-heading tracking-wider text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gta-teal rounded" />
             <Link href="/sitemap.xml" className="hover:text-gta-teal transition-colors">
               SITEMAP.XML
             </Link>
