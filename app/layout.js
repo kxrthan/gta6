@@ -7,6 +7,7 @@ import NewsTicker from '@/components/ui/NewsTicker'
 import BackToTop from '@/components/ui/BackToTop'
 import { ToastProvider } from '@/components/ui/Toast'
 import { MapModalProvider } from '@/components/ui/MapModalContext'
+import GoogleAnalyticsGate from '@/components/analytics/GoogleAnalyticsGate'
 
 const bebasNeue = Bebas_Neue({
   weight: '400',
@@ -75,6 +76,7 @@ export default function RootLayout({ children }) {
             <BackToTop />
           </MapModalProvider>
         </ToastProvider>
+        <GoogleAnalyticsGate />
       </body>
     </html>
   )
