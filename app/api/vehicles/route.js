@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { getSupabase, getSupabaseAdmin } from '@/lib/supabase'
 import { requireAdmin, sanitizeText } from '@/lib/auth'
+import { formatVehicleRecord } from '@/lib/data'
 
 const vehiclesFilePath = path.join(process.cwd(), 'data', 'vehicles.json')
 
@@ -27,33 +28,6 @@ function writeLocalVehicles(vehicles) {
   }
 }
 
-function formatVehicleFromDb(row) {
-  return {
-    id: row.id,
-    name: row.name,
-    brand: row.brand,
-    class: row.category,
-    category: row.category,
-    topSpeed: Number(row.top_speed) || row.top_speed || 200,
-    top_speed: row.top_speed,
-    acceleration: Number(row.acceleration) || row.acceleration || 3.0,
-    handling: Number(row.handling) || 8.0,
-    armor: Number(row.armor) || 7.0,
-    price: row.price || '$1,000,000',
-    location: row.spawn_location || 'Vice City Dealership',
-    spawn_location: row.spawn_location,
-    desc: row.description || '',
-    description: row.description,
-    coverText: row.cover_subtitle || `${row.brand?.toUpperCase()} MOTOR DIVISION`,
-    cover_subtitle: row.cover_subtitle,
-    badge: row.badge || 'CONFIRMED',
-    color: row.color || 'from-gta-teal to-blue-500',
-    audioEngine: row.audio_preset || 'v8',
-    audio_preset: row.audio_preset,
-    custom_audio_url: row.custom_audio_url || null,
-  }
-}
-
 export async function GET() {
   const supabase = getSupabase()
   if (supabase) {
@@ -62,17 +36,13 @@ export async function GET() {
       if (!error && rows && rows.length > 0) {
         const fallback = readLocalVehicles()
         const vehicles = rows.map((row) => {
-          const fb = fallback.find((f) => f.name === row.name || String(f.id) === String(row.id))
-          const formatted = formatVehicleFromDb(row)
-          return {
-            ...formatted,
-            badge: fb?.badge || formatted.badge,
-            desc: fb?.desc || formatted.desc,
-            description: fb?.desc || formatted.description,
-            location: fb?.location || formatted.location,
-            spawn_location: fb?.location || formatted.spawn_location,
-            price: fb?.price || formatted.price,
-          }
+          const fb = fallback.find((f) => String(f.id) === String(row.id) || f.name === row.name)
+          return formatVehicleRecord(row, fb, {
+            defaultPrice: '$1,000,000',
+            defaultLocation: 'Vice City Dealership',
+            defaultBadge: 'CONFIRMED',
+            defaultTopSpeed: 200,
+          })
         })
         return NextResponse.json({ success: true, vehicles })
       }

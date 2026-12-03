@@ -1,5 +1,5 @@
 export const metadata = {
-  title: 'Admin Dashboard | GTA 6 Fan Hub',
+  title: 'Admin Dashboard',
   robots: {
     index: false,
     follow: false,
