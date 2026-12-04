@@ -2,6 +2,7 @@ import { getPublishedPosts } from '@/lib/posts'
 import PostCard from '@/components/ui/PostCard'
 import Link from 'next/link'
 import { BookOpen, Trophy, Target, DollarSign, HelpCircle, ArrowRight, ShieldCheck } from 'lucide-react'
+import { SITE_NAME, SITE_URL } from '@/lib/site'
 
 export const metadata = {
   title: {
@@ -10,14 +11,14 @@ export const metadata = {
   description:
     'Master Vice City with verified GTA 6 walkthroughs, weapon management tips, mission preparation, safehouse locations, and gameplay strategies.',
   alternates: {
-    canonical: 'https://gta6nexa.com/guides',
+    canonical: `${SITE_URL}/guides`,
   },
   openGraph: {
     title: 'GTA 6 Guides, Tips & Walkthroughs – Vice City Strategy',
     description:
       'Master Vice City with verified GTA 6 walkthroughs, weapon management tips, mission preparation, safehouse locations, and gameplay strategies.',
-    url: 'https://gta6nexa.com/guides',
-    siteName: 'GTA 6 Fan Hub',
+    url: `${SITE_URL}/guides`,
+    siteName: SITE_NAME,
     locale: 'en_US',
     type: 'website',
     images: [
@@ -92,16 +93,16 @@ export default async function GuidesPage() {
     '@graph': [
       {
         '@type': 'CollectionPage',
-        '@id': 'https://gta6nexa.com/guides#webpage',
-        url: 'https://gta6nexa.com/guides',
+        '@id': `${SITE_URL}/guides#webpage`,
+        url: `${SITE_URL}/guides`,
         name: 'GTA 6 Guides, Tips & Walkthroughs – Vice City Strategy',
         description:
           'Master Vice City with verified GTA 6 walkthroughs, weapon management tips, mission preparation, safehouse locations, and gameplay strategies.',
         isPartOf: {
           '@type': 'WebSite',
-          '@id': 'https://gta6nexa.com/#website',
-          name: 'GTA 6 Fan Hub',
-          url: 'https://gta6nexa.com',
+          '@id': `${SITE_URL}/#website`,
+          name: SITE_NAME,
+          url: SITE_URL,
         },
         breadcrumb: {
           '@type': 'BreadcrumbList',
@@ -110,20 +111,20 @@ export default async function GuidesPage() {
               '@type': 'ListItem',
               position: 1,
               name: 'Home',
-              item: 'https://gta6nexa.com',
+              item: SITE_URL,
             },
             {
               '@type': 'ListItem',
               position: 2,
               name: 'Guides',
-              item: 'https://gta6nexa.com/guides',
+              item: `${SITE_URL}/guides`,
             },
           ],
         },
       },
       {
         '@type': 'FAQPage',
-        '@id': 'https://gta6nexa.com/guides#faq',
+        '@id': `${SITE_URL}/guides#faq`,
         mainEntity: faqs.map((f) => ({
           '@type': 'Question',
           name: f.q,

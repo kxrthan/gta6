@@ -1,22 +1,40 @@
 import Link from 'next/link'
 import { Shield, Lock, BarChart3, Database, ExternalLink } from 'lucide-react'
 import CookieSettingsButton from '@/components/analytics/CookieSettingsButton'
+import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site'
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6nexa.com'
+const baseUrl = SITE_URL
 
 export const metadata = {
   title: 'Privacy Policy',
   description:
-    'Privacy Policy for GTA 6 Nexa: details on optional Google Analytics 4 usage, contact and newsletter submissions, essential storage, and third-party infrastructure providers.',
+    `Privacy Policy for ${SITE_NAME}: details on optional Google Analytics 4 usage, contact and newsletter submissions, essential storage, and third-party infrastructure providers.`,
   alternates: {
     canonical: `${baseUrl}/privacy-policy`,
   },
   openGraph: {
-    title: 'Privacy Policy | GTA 6 Fan Hub',
+    title: `Privacy Policy | ${SITE_NAME}`,
     description:
-      'Learn how GTA 6 Nexa handles optional analytics consent, contact form submissions, newsletter subscriptions, and essential storage.',
+      `Learn how ${SITE_NAME} handles optional analytics consent, contact form submissions, newsletter subscriptions, and essential storage.`,
     url: `${baseUrl}/privacy-policy`,
+    siteName: SITE_NAME,
+    locale: 'en_US',
     type: 'website',
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: `${SITE_NAME} Privacy Policy`,
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `Privacy Policy | ${SITE_NAME}`,
+    description:
+      `Learn how ${SITE_NAME} handles optional analytics consent, contact form submissions, newsletter subscriptions, and essential storage.`,
+    images: [DEFAULT_OG_IMAGE],
   },
 }
 

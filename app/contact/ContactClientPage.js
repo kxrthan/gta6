@@ -219,7 +219,7 @@ export default function ContactClientPage() {
       {/* Contextual Hub Footer */}
       <footer className="mt-16 pt-8 border-t border-gta-border/60 flex flex-wrap items-center justify-between gap-4 text-xs text-gray-400">
         <div>
-          <span>GTA 6 Fan Hub Editorial Office · Independent Fan Resource</span>
+          <span>GTA 6 Nexa Editorial Office · Independent Fan Resource</span>
         </div>
         <div className="flex items-center gap-4 font-heading tracking-wider">
           <Link href="/about" className="hover:text-gta-purple transition-colors">ABOUT OUR MISSION</Link>

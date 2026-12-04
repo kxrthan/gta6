@@ -2,6 +2,7 @@ import { getPublishedPosts } from '@/lib/posts'
 import PostCard from '@/components/ui/PostCard'
 import Link from 'next/link'
 import { Zap, BellRing, ArrowRight, ShieldCheck, Newspaper } from 'lucide-react'
+import { SITE_NAME, SITE_URL } from '@/lib/site'
 
 export const metadata = {
   title: {
@@ -10,14 +11,14 @@ export const metadata = {
   description:
     'Stay ahead with verified GTA 6 news, official Rockstar Games announcements, release schedule updates, trailer breakdowns, and confirmed features.',
   alternates: {
-    canonical: 'https://gta6nexa.com/news',
+    canonical: `${SITE_URL}/news`,
   },
   openGraph: {
     title: 'GTA 6 News & Rockstar Games Updates – Daily Intel & Leaks',
     description:
       'Stay ahead with verified GTA 6 news, official Rockstar Games announcements, release schedule updates, trailer breakdowns, and confirmed features.',
-    url: 'https://gta6nexa.com/news',
-    siteName: 'GTA 6 Fan Hub',
+    url: `${SITE_URL}/news`,
+    siteName: SITE_NAME,
     locale: 'en_US',
     type: 'website',
     images: [
@@ -77,16 +78,16 @@ export default async function NewsPage() {
     '@graph': [
       {
         '@type': 'CollectionPage',
-        '@id': 'https://gta6nexa.com/news#webpage',
-        url: 'https://gta6nexa.com/news',
+        '@id': `${SITE_URL}/news#webpage`,
+        url: `${SITE_URL}/news`,
         name: 'GTA 6 News & Rockstar Games Updates – Daily Intel & Leaks',
         description:
           'Stay ahead with verified GTA 6 news, official Rockstar Games announcements, release schedule updates, trailer breakdowns, and confirmed features.',
         isPartOf: {
           '@type': 'WebSite',
-          '@id': 'https://gta6nexa.com/#website',
-          name: 'GTA 6 Fan Hub',
-          url: 'https://gta6nexa.com',
+          '@id': `${SITE_URL}/#website`,
+          name: SITE_NAME,
+          url: SITE_URL,
         },
         breadcrumb: {
           '@type': 'BreadcrumbList',
@@ -95,13 +96,13 @@ export default async function NewsPage() {
               '@type': 'ListItem',
               position: 1,
               name: 'Home',
-              item: 'https://gta6nexa.com',
+              item: SITE_URL,
             },
             {
               '@type': 'ListItem',
               position: 2,
               name: 'News',
-              item: 'https://gta6nexa.com/news',
+              item: `${SITE_URL}/news`,
             },
           ],
         },

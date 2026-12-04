@@ -1,6 +1,6 @@
-export default function robots() {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6nexa.com'
+import { SITE_URL } from '@/lib/site'
 
+export default function robots() {
   return {
     rules: [
       {
@@ -9,6 +9,6 @@ export default function robots() {
         disallow: ['/api/'],
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: `${SITE_URL}/sitemap.xml`,
   }
 }

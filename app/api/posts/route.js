@@ -242,6 +242,9 @@ export async function POST(request) {
       revalidatePath('/blog')
       revalidatePath(`/blog/${slug}`)
       revalidatePath('/news')
+      revalidatePath('/guides')
+      revalidatePath('/sitemap.xml')
+      revalidatePath('/rss.xml')
     } catch (e) {}
 
     return NextResponse.json({
@@ -311,6 +314,9 @@ export async function DELETE(request) {
       revalidatePath('/blog')
       revalidatePath(`/blog/${slug}`)
       revalidatePath('/news')
+      revalidatePath('/guides')
+      revalidatePath('/sitemap.xml')
+      revalidatePath('/rss.xml')
     } catch (e) {}
 
     return NextResponse.json({ success: true, slug })

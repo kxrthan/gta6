@@ -1,4 +1,5 @@
 import CharactersClientPage from './CharactersClientPage'
+import { SITE_NAME, SITE_URL } from '@/lib/site'
 
 export const metadata = {
   title: {
@@ -7,14 +8,14 @@ export const metadata = {
   description:
     'Meet the confirmed GTA 6 characters: protagonists Lucia and Jason, Leonida law enforcement, and underworld figures seen in official Rockstar footage.',
   alternates: {
-    canonical: 'https://gta6nexa.com/characters',
+    canonical: `${SITE_URL}/characters`,
   },
   openGraph: {
     title: 'GTA 6 Characters & Cast – Lucia, Jason, VCPD & Underworld',
     description:
       'Meet the confirmed GTA 6 characters: protagonists Lucia and Jason, Leonida law enforcement, and underworld figures seen in official Rockstar footage.',
-    url: 'https://gta6nexa.com/characters',
-    siteName: 'GTA 6 Fan Hub',
+    url: `${SITE_URL}/characters`,
+    siteName: SITE_NAME,
     locale: 'en_US',
     type: 'website',
     images: [
@@ -43,16 +44,16 @@ export default function CharactersPage() {
     '@graph': [
       {
         '@type': 'CollectionPage',
-        '@id': 'https://gta6nexa.com/characters#webpage',
-        url: 'https://gta6nexa.com/characters',
+        '@id': `${SITE_URL}/characters#webpage`,
+        url: `${SITE_URL}/characters`,
         name: 'GTA 6 Characters & Cast – Lucia, Jason, VCPD & Underworld',
         description:
           'Meet the confirmed GTA 6 characters: protagonists Lucia and Jason, Leonida law enforcement, and underworld figures seen in official Rockstar footage.',
         isPartOf: {
           '@type': 'WebSite',
-          '@id': 'https://gta6nexa.com/#website',
-          name: 'GTA 6 Fan Hub',
-          url: 'https://gta6nexa.com',
+          '@id': `${SITE_URL}/#website`,
+          name: SITE_NAME,
+          url: SITE_URL,
         },
         breadcrumb: {
           '@type': 'BreadcrumbList',
@@ -61,20 +62,20 @@ export default function CharactersPage() {
               '@type': 'ListItem',
               position: 1,
               name: 'Home',
-              item: 'https://gta6nexa.com',
+              item: SITE_URL,
             },
             {
               '@type': 'ListItem',
               position: 2,
               name: 'Characters',
-              item: 'https://gta6nexa.com/characters',
+              item: `${SITE_URL}/characters`,
             },
           ],
         },
       },
       {
         '@type': 'ItemList',
-        '@id': 'https://gta6nexa.com/characters#itemlist',
+        '@id': `${SITE_URL}/characters#itemlist`,
         name: 'Grand Theft Auto VI Characters & Cast',
         itemListElement: [
           {

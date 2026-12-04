@@ -82,7 +82,7 @@ export default function Navbar() {
               <span className="text-[10px] tracking-[0.3em] font-heading text-gta-teal neon-text-teal leading-none">
                 VICE CITY
               </span>
-              <span className="text-[9px] text-gray-500 font-body leading-none mt-0.5">FAN HUB</span>
+              <span className="text-[9px] text-gray-500 font-body leading-none mt-0.5">NEXA</span>
             </div>
           </Link>
 

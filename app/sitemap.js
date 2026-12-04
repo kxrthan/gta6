@@ -1,81 +1,123 @@
 import { getPublishedPosts } from '@/lib/posts'
+import { SITE_URL } from '@/lib/site'
+
+export const revalidate = 60
+
+function getLatestPostDate(posts) {
+  let latestMs = null
+  for (const post of posts) {
+    const raw = post.updatedAt || post.publishedAt || post.date
+    if (!raw) continue
+    const ms = new Date(raw).getTime()
+    if (!Number.isNaN(ms) && (latestMs === null || ms > latestMs)) {
+      latestMs = ms
+    }
+  }
+  return latestMs !== null ? new Date(latestMs) : null
+}
 
 export default async function sitemap() {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6nexa.com'
-  const posts = await getPublishedPosts()
+  const baseUrl = SITE_URL
+  const allPosts = await getPublishedPosts(false)
+  const publishedPosts = allPosts.filter(
+    (post) => post.slug && String(post.status || '').toLowerCase() === 'published'
+  )
 
-  // Fixed stable audit date for static routes to prevent volatile timestamps on unchanged content
-  const siteAuditDate = new Date('2026-11-25T00:00:00.000Z')
+  const latestBlogMod = getLatestPostDate(publishedPosts)
+  const latestNewsMod = getLatestPostDate(
+    publishedPosts.filter((p) => {
+      const cat = p.category?.toLowerCase() || ''
+      const tags = (p.tags || []).map((t) => String(t).toLowerCase().replace(/^#/, '').trim())
+      return cat === 'news' || tags.includes('news') || tags.includes('new')
+    })
+  )
+  const latestGuidesMod = getLatestPostDate(
+    publishedPosts.filter((p) => {
+      const cat = p.category?.toLowerCase() || ''
+      const tags = (p.tags || []).map((t) => String(t).toLowerCase().replace(/^#/, '').trim())
+      return cat === 'guides' || cat === 'guide' || tags.includes('guide') || tags.includes('guides')
+    })
+  )
 
   const staticRoutes = [
     {
       url: `${baseUrl}`,
-      lastModified: siteAuditDate,
+      ...(latestBlogMod ? { lastModified: latestBlogMod } : {}),
       changeFrequency: 'daily',
       priority: 1.0,
     },
     {
       url: `${baseUrl}/blog`,
-      lastModified: siteAuditDate,
+      ...(latestBlogMod ? { lastModified: latestBlogMod } : {}),
       changeFrequency: 'daily',
       priority: 0.9,
     },
     {
       url: `${baseUrl}/cheats`,
-      lastModified: siteAuditDate,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
       url: `${baseUrl}/vehicles`,
-      lastModified: siteAuditDate,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/news`,
-      lastModified: siteAuditDate,
+      ...(latestNewsMod ? { lastModified: latestNewsMod } : {}),
       changeFrequency: 'daily',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/guides`,
-      lastModified: siteAuditDate,
+      ...(latestGuidesMod ? { lastModified: latestGuidesMod } : {}),
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/characters`,
-      lastModified: siteAuditDate,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
       url: `${baseUrl}/map`,
-      lastModified: siteAuditDate,
       changeFrequency: 'weekly',
       priority: 0.7,
     },
     {
       url: `${baseUrl}/about`,
-      lastModified: siteAuditDate,
       changeFrequency: 'monthly',
       priority: 0.5,
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified: siteAuditDate,
       changeFrequency: 'monthly',
       priority: 0.5,
     },
+    {
+      url: `${baseUrl}/privacy-policy`,
+      changeFrequency: 'monthly',
+      priority: 0.3,
+    },
+    {
+      url: `${baseUrl}/cookie-policy`,
+      changeFrequency: 'monthly',
+      priority: 0.3,
+    },
   ]
 
-  const postRoutes = posts.map((post) => ({
-    url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: new Date(post.date || siteAuditDate),
-    changeFrequency: 'weekly',
-    priority: 0.8,
-  }))
+  const postRoutes = publishedPosts.map((post) => {
+    const rawMod = post.updatedAt || post.publishedAt || post.date
+    const parsedMod = rawMod ? new Date(rawMod) : null
+    const hasValidMod = parsedMod && !Number.isNaN(parsedMod.getTime())
+
+    return {
+      url: `${baseUrl}/blog/${post.slug}`,
+      ...(hasValidMod ? { lastModified: parsedMod } : {}),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    }
+  })
 
   return [...staticRoutes, ...postRoutes]
 }

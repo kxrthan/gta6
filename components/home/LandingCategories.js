@@ -136,35 +136,41 @@ export default function LandingCategories() {
 
           if (isMap) {
             return (
-              <motion.div
-                key={cat.name}
-                whileHover={{ y: -4 }}
-                onClick={() => openMap()}
-                className={`card-gta p-6 border ${cat.border} group transition-all duration-300 relative overflow-hidden cursor-pointer shadow-xl`}
-              >
-                <div className="flex items-start gap-4">
-                  <div className={`p-3.5 rounded-lg ${cat.bg} ${cat.color} group-hover:scale-110 transition-transform duration-300 relative`}>
-                    <Icon size={24} />
-                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-gta-teal animate-ping" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between mb-1.5">
-                      <h3 className={`font-heading text-2xl ${cat.color} flex items-center gap-2`}>
-                        {cat.name}
-                      </h3>
-                      <span className="text-[10px] font-heading tracking-widest px-2 py-0.5 rounded bg-green-500/20 text-green-300 border border-green-500/40">
-                        POPUP [M]
-                      </span>
+              <motion.div key={cat.name} whileHover={{ y: -4 }}>
+                <Link
+                  href="/map"
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                      e.preventDefault()
+                      openMap()
+                    }
+                  }}
+                  className={`block card-gta p-6 border ${cat.border} group transition-all duration-300 relative overflow-hidden cursor-pointer shadow-xl h-full`}
+                >
+                  <div className="flex items-start gap-4">
+                    <div className={`p-3.5 rounded-lg ${cat.bg} ${cat.color} group-hover:scale-110 transition-transform duration-300 relative`}>
+                      <Icon size={24} />
+                      <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-gta-teal animate-ping" />
                     </div>
-                    <p className="text-xs text-gray-400 leading-relaxed font-body mb-3">
-                      {cat.desc}
-                    </p>
-                    <div className="flex items-center gap-1.5 text-xs font-heading tracking-wider text-gta-teal group-hover:text-white transition-colors">
-                      <span>CLICK TO OPEN GTA MAP</span>
-                      <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between mb-1.5">
+                        <h3 className={`font-heading text-2xl ${cat.color} flex items-center gap-2`}>
+                          {cat.name}
+                        </h3>
+                        <span className="text-[10px] font-heading tracking-widest px-2 py-0.5 rounded bg-green-500/20 text-green-300 border border-green-500/40">
+                          POPUP [M]
+                        </span>
+                      </div>
+                      <p className="text-xs text-gray-400 leading-relaxed font-body mb-3">
+                        {cat.desc}
+                      </p>
+                      <div className="flex items-center gap-1.5 text-xs font-heading tracking-wider text-gta-teal group-hover:text-white transition-colors">
+                        <span>CLICK TO OPEN GTA MAP</span>
+                        <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                      </div>
                     </div>
                   </div>
-                </div>
+                </Link>
               </motion.div>
             )
           }

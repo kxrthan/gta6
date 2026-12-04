@@ -90,7 +90,7 @@ export default function HeroSection() {
           className="relative mb-3"
         >
           <h1 className="font-heading leading-none">
-            <span className="sr-only">GTA 6 Fan Hub – Your Guide to Vice City and Leonida</span>
+            <span className="sr-only">GTA 6 Nexa – Your Guide to Vice City and Leonida</span>
             <span
               aria-hidden="true"
               className="block font-heading text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-white drop-shadow-[0_4px_30px_rgba(0,0,0,0.95)] tracking-wider mb-2 font-medium"

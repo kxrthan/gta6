@@ -8,24 +8,25 @@ import NewsletterSignup from '@/components/ui/NewsletterSignup'
 import LandingCategories from '@/components/home/LandingCategories'
 import Link from 'next/link'
 import { Zap, ArrowRight, ShieldCheck, Car, Gauge } from 'lucide-react'
+import { SITE_NAME, SITE_URL } from '@/lib/site'
 
 export const revalidate = 60 // ISR revalidation
 
 export const metadata = {
   title: {
-    absolute: 'GTA 6 Fan Hub – News, Guides, Cheats, Vehicles & Map',
+    absolute: `${SITE_NAME} – News, Guides, Cheats, Vehicles & Map`,
   },
   description:
     'Explore GTA 6 news, Vice City guides, cheat codes, vehicle information, characters and map updates. Your independent GTA 6 fan resource.',
   alternates: {
-    canonical: 'https://gta6nexa.com',
+    canonical: SITE_URL,
   },
   openGraph: {
-    title: 'GTA 6 Fan Hub – News, Guides, Cheats, Vehicles & Map',
+    title: `${SITE_NAME} – News, Guides, Cheats, Vehicles & Map`,
     description:
       'Explore GTA 6 news, Vice City guides, cheat codes, vehicle information, characters and map updates. Your independent GTA 6 fan resource.',
-    url: 'https://gta6nexa.com',
-    siteName: 'GTA 6 Fan Hub',
+    url: SITE_URL,
+    siteName: SITE_NAME,
     locale: 'en_US',
     type: 'website',
     images: [
@@ -33,13 +34,13 @@ export const metadata = {
         url: '/images/gta6-hero.jpg',
         width: 1200,
         height: 630,
-        alt: 'GTA 6 Fan Hub - Vice City and Leonida Guide',
+        alt: `${SITE_NAME} - Vice City and Leonida Guide`,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'GTA 6 Fan Hub – News, Guides, Cheats, Vehicles & Map',
+    title: `${SITE_NAME} – News, Guides, Cheats, Vehicles & Map`,
     description:
       'Explore GTA 6 news, Vice City guides, cheat codes, vehicle information, characters and map updates. Your independent GTA 6 fan resource.',
     images: ['/images/gta6-hero.jpg'],
@@ -58,9 +59,9 @@ export default async function HomePage() {
     '@graph': [
       {
         '@type': 'WebSite',
-        '@id': 'https://gta6nexa.com/#website',
-        name: 'GTA 6 Fan Hub',
-        url: 'https://gta6nexa.com',
+        '@id': `${SITE_URL}/#website`,
+        name: SITE_NAME,
+        url: SITE_URL,
         description:
           'Explore GTA 6 news, Vice City guides, cheat codes, vehicle information, characters and map updates. Your independent GTA 6 fan resource.',
         inLanguage: 'en-US',
@@ -68,33 +69,33 @@ export default async function HomePage() {
           '@type': 'SearchAction',
           target: {
             '@type': 'EntryPoint',
-            urlTemplate: 'https://gta6nexa.com/blog?q={search_term_string}',
+            urlTemplate: `${SITE_URL}/blog?q={search_term_string}`,
           },
           'query-input': 'required name=search_term_string',
         },
       },
       {
         '@type': 'Organization',
-        '@id': 'https://gta6nexa.com/#organization',
-        name: 'GTA 6 Fan Hub',
-        url: 'https://gta6nexa.com',
+        '@id': `${SITE_URL}/#organization`,
+        name: SITE_NAME,
+        url: SITE_URL,
         logo: {
           '@type': 'ImageObject',
-          url: 'https://gta6nexa.com/images/gta6-hero.jpg',
+          url: `${SITE_URL}/images/gta6-hero.jpg`,
           width: 1200,
           height: 630,
         },
       },
       {
         '@type': 'WebPage',
-        '@id': 'https://gta6nexa.com/#webpage',
-        url: 'https://gta6nexa.com',
-        name: 'GTA 6 Fan Hub – News, Guides, Cheats, Vehicles & Map',
+        '@id': `${SITE_URL}/#webpage`,
+        url: SITE_URL,
+        name: `${SITE_NAME} – News, Guides, Cheats, Vehicles & Map`,
         description:
           'Explore GTA 6 news, Vice City guides, cheat codes, vehicle information, characters and map updates. Your independent GTA 6 fan resource.',
         isPartOf: {
           '@type': 'WebSite',
-          '@id': 'https://gta6nexa.com/#website',
+          '@id': `${SITE_URL}/#website`,
         },
         about: {
           '@type': 'VideoGame',
@@ -109,7 +110,7 @@ export default async function HomePage() {
               '@type': 'ListItem',
               position: 1,
               name: 'Home',
-              item: 'https://gta6nexa.com',
+              item: SITE_URL,
             },
           ],
         },

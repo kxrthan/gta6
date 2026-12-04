@@ -1,19 +1,20 @@
 import RSS from 'rss'
 import { getPublishedPosts } from '@/lib/posts'
+import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site'
 
 export async function GET() {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6nexa.com'
+  const baseUrl = SITE_URL
   const posts = await getPublishedPosts()
 
   const feed = new RSS({
-    title: 'GTA 6 Fan Hub | Daily Vice City News, Cheats & Intel',
+    title: `${SITE_NAME} | Daily Vice City News, Cheats & Intel`,
     description: 'Your ultimate unofficial source for daily GTA 6 news, cheats, guides, and Vice City dispatches.',
     feed_url: `${baseUrl}/rss.xml`,
     site_url: baseUrl,
-    image_url: `${baseUrl}/og-image.png`,
-    managingEditor: 'editor@gta6nexa.com (GTA 6 Fan Hub Editorial)',
+    image_url: `${baseUrl}${DEFAULT_OG_IMAGE}`,
+    managingEditor: `editor@gta6nexa.com (${SITE_NAME} Editorial)`,
     webMaster: 'admin@gta6nexa.com',
-    copyright: `${new Date().getFullYear()} GTA 6 Fan Hub`,
+    copyright: `${new Date().getFullYear()} ${SITE_NAME}`,
     language: 'en-US',
     pubDate: new Date().toUTCString(),
     ttl: 60,

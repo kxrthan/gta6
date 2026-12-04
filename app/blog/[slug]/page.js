@@ -8,10 +8,10 @@ import ReadingProgress from '@/components/ui/ReadingProgress'
 import PostClientView from '@/components/blog/PostClientView'
 import PostCard from '@/components/ui/PostCard'
 import DispatchImage from '@/components/blog/DispatchImage'
+import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site'
 
-export const dynamic = 'force-dynamic'
 export const dynamicParams = true
-export const revalidate = 0
+export const revalidate = 60
 
 const mdxComponents = {
   DispatchImage,
@@ -28,18 +28,18 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const post = await getPostBySlug(params.slug)
   if (!post) {
-    return { title: 'Post Not Found | GTA 6 Fan Hub' }
+    return { title: `Post Not Found | ${SITE_NAME}` }
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6nexa.com'
+  const baseUrl = SITE_URL
   const canonicalUrl = `${baseUrl}/blog/${post.slug}`
   const ogImageUrl = post.coverImage?.startsWith('http')
     ? post.coverImage
-    : `${baseUrl}${post.coverImage || '/og-image.png'}`
+    : `${baseUrl}${post.coverImage || DEFAULT_OG_IMAGE}`
 
   return {
     title: {
-      absolute: `${post.title} | GTA 6 Fan Hub`,
+      absolute: `${post.title} | ${SITE_NAME}`,
     },
     description: post.excerpt,
     keywords: post.tags || ['GTA 6', 'Vice City', 'Grand Theft Auto VI'],
@@ -47,11 +47,14 @@ export async function generateMetadata({ params }) {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: `${post.title} | GTA 6 Fan Hub`,
+      title: `${post.title} | ${SITE_NAME}`,
       description: post.excerpt,
       url: canonicalUrl,
+      siteName: SITE_NAME,
+      locale: 'en_US',
       type: 'article',
-      publishedTime: post.date,
+      publishedTime: post.publishedAt || post.date,
+      modifiedTime: post.updatedAt || post.publishedAt || post.date,
       authors: [post.author || 'Vice City Reporter'],
       images: [
         {
@@ -64,7 +67,7 @@ export async function generateMetadata({ params }) {
     },
     twitter: {
       card: 'summary_large_image',
-      title: post.title,
+      title: `${post.title} | ${SITE_NAME}`,
       description: post.excerpt,
       images: [ogImageUrl],
     },
@@ -101,30 +104,30 @@ export default async function SinglePostPage({ params }) {
     .filter((p) => p.slug !== post.slug && p.category === post.category)
     .slice(0, 3)
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6nexa.com'
+  const baseUrl = SITE_URL
   const articleUrl = `${baseUrl}/blog/${post.slug}`
   const imageUrl = post.coverImage?.startsWith('http')
     ? post.coverImage
-    : `${baseUrl}${post.coverImage || '/og-image.png'}`
+    : `${baseUrl}${post.coverImage || DEFAULT_OG_IMAGE}`
 
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: post.title,
     description: post.excerpt,
-    datePublished: post.date,
-    dateModified: post.date,
+    datePublished: post.publishedAt || post.date,
+    dateModified: post.updatedAt || post.publishedAt || post.date,
     author: {
       '@type': 'Person',
       name: post.author || 'Vice City Reporter',
     },
     publisher: {
       '@type': 'Organization',
-      name: 'GTA 6 Fan Hub',
+      name: SITE_NAME,
       url: baseUrl,
       logo: {
         '@type': 'ImageObject',
-        url: `${baseUrl}/og-image.png`,
+        url: `${baseUrl}${DEFAULT_OG_IMAGE}`,
       },
     },
     mainEntityOfPage: {

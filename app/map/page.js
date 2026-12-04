@@ -1,4 +1,5 @@
 import MapClientPage from './MapClientPage'
+import { SITE_NAME, SITE_URL } from '@/lib/site'
 
 export const metadata = {
   title: {
@@ -7,14 +8,14 @@ export const metadata = {
   description:
     'Explore the full GTA 6 map of Leonida and Vice City. Interactive tactical GPS radar with confirmed landmarks, airports, precincts, and coordinate intel.',
   alternates: {
-    canonical: 'https://gta6nexa.com/map',
+    canonical: `${SITE_URL}/map`,
   },
   openGraph: {
     title: 'GTA 6 Interactive Map – Leonida & Vice City Satellite Radar',
     description:
       'Explore the full GTA 6 map of Leonida and Vice City. Interactive tactical GPS radar with confirmed landmarks, airports, precincts, and coordinate intel.',
-    url: 'https://gta6nexa.com/map',
-    siteName: 'GTA 6 Fan Hub',
+    url: `${SITE_URL}/map`,
+    siteName: SITE_NAME,
     locale: 'en_US',
     type: 'website',
     images: [
@@ -43,16 +44,16 @@ export default function MapPage() {
     '@graph': [
       {
         '@type': 'WebPage',
-        '@id': 'https://gta6nexa.com/map#webpage',
-        url: 'https://gta6nexa.com/map',
+        '@id': `${SITE_URL}/map#webpage`,
+        url: `${SITE_URL}/map`,
         name: 'GTA 6 Interactive Map – Leonida & Vice City Satellite Radar',
         description:
           'Explore the full GTA 6 map of Leonida and Vice City. Interactive tactical GPS radar with confirmed landmarks, airports, precincts, and coordinate intel.',
         isPartOf: {
           '@type': 'WebSite',
-          '@id': 'https://gta6nexa.com/#website',
-          name: 'GTA 6 Fan Hub',
-          url: 'https://gta6nexa.com',
+          '@id': `${SITE_URL}/#website`,
+          name: SITE_NAME,
+          url: SITE_URL,
         },
         breadcrumb: {
           '@type': 'BreadcrumbList',
@@ -61,13 +62,13 @@ export default function MapPage() {
               '@type': 'ListItem',
               position: 1,
               name: 'Home',
-              item: 'https://gta6nexa.com',
+              item: SITE_URL,
             },
             {
               '@type': 'ListItem',
               position: 2,
               name: 'Interactive Map',
-              item: 'https://gta6nexa.com/map',
+              item: `${SITE_URL}/map`,
             },
           ],
         },

@@ -1,22 +1,40 @@
 import Link from 'next/link'
 import { Cookie, Lock, BarChart3, ExternalLink } from 'lucide-react'
 import CookieSettingsButton from '@/components/analytics/CookieSettingsButton'
+import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site'
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6nexa.com'
+const baseUrl = SITE_URL
 
 export const metadata = {
   title: 'Cookie Policy',
   description:
-    'Cookie Policy for GTA 6 Nexa: details on essential storage, optional Google Analytics 4 cookies, Google Consent Mode v2, and how to withdraw or update consent.',
+    `Cookie Policy for ${SITE_NAME}: details on essential storage, optional Google Analytics 4 cookies, Google Consent Mode v2, and how to withdraw or update consent.`,
   alternates: {
     canonical: `${baseUrl}/cookie-policy`,
   },
   openGraph: {
-    title: 'Cookie Policy | GTA 6 Fan Hub',
+    title: `Cookie Policy | ${SITE_NAME}`,
     description:
-      'Review essential storage and optional Google Analytics 4 cookies on GTA 6 Nexa and manage your preferences.',
+      `Review essential storage and optional Google Analytics 4 cookies on ${SITE_NAME} and manage your preferences.`,
     url: `${baseUrl}/cookie-policy`,
+    siteName: SITE_NAME,
+    locale: 'en_US',
     type: 'website',
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: `${SITE_NAME} Cookie Policy`,
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `Cookie Policy | ${SITE_NAME}`,
+    description:
+      `Review essential storage and optional Google Analytics 4 cookies on ${SITE_NAME} and manage your preferences.`,
+    images: [DEFAULT_OG_IMAGE],
   },
 }
 
@@ -27,12 +45,6 @@ const storageItems = [
     category: 'Essential',
     purpose:
       'Saves your consent choice (accepted, rejected, or customized), analytics preference, timestamp, and policy version without storing personal information.',
-  },
-  {
-    name: 'gta6_has_loaded',
-    type: 'First-party sessionStorage',
-    category: 'Essential',
-    purpose: 'Prevents the initial intro loading screen from replaying within the same browser tab session.',
   },
   {
     name: 'gta_admin_session',
@@ -74,8 +86,8 @@ export default function CookiePolicyPage() {
           </h2>
           <p className="text-sm sm:text-base text-gray-300">
             Essential storage supports core website operation, including remembering whether you have accepted or rejected
-            optional analytics, preventing the intro screen from repeating in a session, and securing administrator
-            sessions. Essential storage does not require opt-in consent and cannot be disabled in the preferences panel.
+            optional analytics and securing administrator sessions. Essential storage does not require opt-in consent and
+            cannot be disabled in the preferences panel.
           </p>
         </section>
 

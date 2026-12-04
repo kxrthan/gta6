@@ -1,7 +1,8 @@
 import { getCheats } from '@/lib/data'
+import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site'
 import CheatsClientPage from './CheatsClientPage'
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6nexa.com'
+const baseUrl = SITE_URL
 
 export const metadata = {
   title: {
@@ -23,13 +24,15 @@ export const metadata = {
   },
   openGraph: {
     type: 'website',
+    locale: 'en_US',
+    siteName: SITE_NAME,
     url: `${baseUrl}/cheats`,
     title: 'GTA 6 Cheat Codes: Confirmed Cheats & Controller Combos (PS5 & Xbox)',
     description:
       'Complete GTA 6 cheat codes list for PlayStation 5 and Xbox Series X/S. Verified D-Pad button sequences, activation instructions, and trophy warnings.',
     images: [
       {
-        url: `${baseUrl}/og-image.png`,
+        url: `${baseUrl}${DEFAULT_OG_IMAGE}`,
         width: 1200,
         height: 630,
         alt: 'GTA 6 Cheat Codes Database',
@@ -41,7 +44,7 @@ export const metadata = {
     title: 'GTA 6 Cheat Codes: Confirmed Cheats & Controller Combos (PS5 & Xbox)',
     description:
       'Complete GTA 6 cheat codes list for PlayStation 5 and Xbox Series X/S. Verified D-Pad button sequences, activation instructions, and trophy warnings.',
-    images: [`${baseUrl}/og-image.png`],
+    images: [`${baseUrl}${DEFAULT_OG_IMAGE}`],
   },
 }
 

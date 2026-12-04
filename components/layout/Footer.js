@@ -53,7 +53,7 @@ export default function Footer() {
           <div className="md:col-span-2">
             <Link href="/" className="inline-block mb-3">
               <span className="font-heading text-4xl gradient-text">
-                GTA<span className="text-gta-pink neon-text-pink">VI</span> FAN HUB
+                GTA<span className="text-gta-pink neon-text-pink">VI</span> NEXA
               </span>
             </Link>
             <p className="text-gray-400 text-sm leading-relaxed mb-5 max-w-md font-body">
@@ -144,7 +144,7 @@ export default function Footer() {
 
         <div className="border-t border-gta-border/60 mt-12 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 font-body">
           <p className="text-gray-500 text-xs text-center sm:text-left">
-            © {new Date().getFullYear()} GTA 6 Fan Hub · Built for Vice City Fans Worldwide.
+            © {new Date().getFullYear()} GTA 6 Nexa · Built for Vice City Fans Worldwide.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-gray-500 font-heading tracking-wider">
             <Link href="/privacy-policy" className="hover:text-gta-teal transition-colors">

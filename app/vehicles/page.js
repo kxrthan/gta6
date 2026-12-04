@@ -1,7 +1,8 @@
 import { getVehicles } from '@/lib/data'
+import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site'
 import VehiclesClientPage from './VehiclesClientPage'
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gta6nexa.com'
+const baseUrl = SITE_URL
 
 export const metadata = {
   title: {
@@ -25,13 +26,15 @@ export const metadata = {
   },
   openGraph: {
     type: 'website',
+    locale: 'en_US',
+    siteName: SITE_NAME,
     url: `${baseUrl}/vehicles`,
     title: 'GTA 6 Vehicles Database: Confirmed Cars, Supercars & Police Cruisers',
     description:
       'Complete database of confirmed GTA 6 cars, supercars, muscle cars, bikes, and VCPD police cruisers spotted in Vice City and Leonida.',
     images: [
       {
-        url: `${baseUrl}/og-image.png`,
+        url: `${baseUrl}${DEFAULT_OG_IMAGE}`,
         width: 1200,
         height: 630,
         alt: 'GTA 6 Vehicles Database',
@@ -43,7 +46,7 @@ export const metadata = {
     title: 'GTA 6 Vehicles Database: Confirmed Cars, Supercars & Police Cruisers',
     description:
       'Complete database of confirmed GTA 6 cars, supercars, muscle cars, bikes, and VCPD police cruisers spotted in Vice City and Leonida.',
-    images: [`${baseUrl}/og-image.png`],
+    images: [`${baseUrl}${DEFAULT_OG_IMAGE}`],
   },
 }
 

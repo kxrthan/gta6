@@ -1,21 +1,22 @@
 import { Shield, Sparkles, Terminal, FileCheck2, Globe, Heart, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
+import { SITE_NAME, SITE_URL } from '@/lib/site'
 
 export const metadata = {
   title: {
-    absolute: 'About GTA 6 Fan Hub – Mission, Editorial Policy & Disclaimer',
+    absolute: `About ${SITE_NAME} – Mission, Editorial Policy & Disclaimer`,
   },
   description:
-    'About GTA 6 Fan Hub: An independent fan publication dedicated to Grand Theft Auto VI. Read our editorial standards, accuracy policies, and trademark notice.',
+    `About ${SITE_NAME}: An independent fan publication dedicated to Grand Theft Auto VI. Read our editorial standards, accuracy policies, and trademark notice.`,
   alternates: {
-    canonical: 'https://gta6nexa.com/about',
+    canonical: `${SITE_URL}/about`,
   },
   openGraph: {
-    title: 'About GTA 6 Fan Hub – Mission, Editorial Policy & Disclaimer',
+    title: `About ${SITE_NAME} – Mission, Editorial Policy & Disclaimer`,
     description:
-      'About GTA 6 Fan Hub: An independent fan publication dedicated to Grand Theft Auto VI. Read our editorial standards, accuracy policies, and trademark notice.',
-    url: 'https://gta6nexa.com/about',
-    siteName: 'GTA 6 Fan Hub',
+      `About ${SITE_NAME}: An independent fan publication dedicated to Grand Theft Auto VI. Read our editorial standards, accuracy policies, and trademark notice.`,
+    url: `${SITE_URL}/about`,
+    siteName: SITE_NAME,
     locale: 'en_US',
     type: 'website',
     images: [
@@ -23,15 +24,15 @@ export const metadata = {
         url: '/images/gta6-hero.jpg',
         width: 1200,
         height: 630,
-        alt: 'About GTA 6 Fan Hub - Editorial Standards and Mission',
+        alt: `About ${SITE_NAME} - Editorial Standards and Mission`,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'About GTA 6 Fan Hub – Mission, Editorial Policy & Disclaimer',
+    title: `About ${SITE_NAME} – Mission, Editorial Policy & Disclaimer`,
     description:
-      'About GTA 6 Fan Hub: An independent fan publication dedicated to Grand Theft Auto VI. Read our editorial standards, accuracy policies, and trademark notice.',
+      `About ${SITE_NAME}: An independent fan publication dedicated to Grand Theft Auto VI. Read our editorial standards, accuracy policies, and trademark notice.`,
     images: ['/images/gta6-hero.jpg'],
   },
 }
@@ -65,16 +66,16 @@ export default function AboutPage() {
     '@graph': [
       {
         '@type': 'AboutPage',
-        '@id': 'https://gta6nexa.com/about#webpage',
-        url: 'https://gta6nexa.com/about',
-        name: 'About GTA 6 Fan Hub – Mission, Editorial Policy & Disclaimer',
+        '@id': `${SITE_URL}/about#webpage`,
+        url: `${SITE_URL}/about`,
+        name: `About ${SITE_NAME} – Mission, Editorial Policy & Disclaimer`,
         description:
-          'About GTA 6 Fan Hub: An independent fan publication dedicated to Grand Theft Auto VI. Read our editorial standards, accuracy policies, and trademark notice.',
+          `About ${SITE_NAME}: An independent fan publication dedicated to Grand Theft Auto VI. Read our editorial standards, accuracy policies, and trademark notice.`,
         isPartOf: {
           '@type': 'WebSite',
-          '@id': 'https://gta6nexa.com/#website',
-          name: 'GTA 6 Fan Hub',
-          url: 'https://gta6nexa.com',
+          '@id': `${SITE_URL}/#website`,
+          name: SITE_NAME,
+          url: SITE_URL,
         },
         breadcrumb: {
           '@type': 'BreadcrumbList',
@@ -83,25 +84,25 @@ export default function AboutPage() {
               '@type': 'ListItem',
               position: 1,
               name: 'Home',
-              item: 'https://gta6nexa.com',
+              item: SITE_URL,
             },
             {
               '@type': 'ListItem',
               position: 2,
               name: 'About',
-              item: 'https://gta6nexa.com/about',
+              item: `${SITE_URL}/about`,
             },
           ],
         },
       },
       {
         '@type': 'Organization',
-        '@id': 'https://gta6nexa.com/#organization',
-        name: 'GTA 6 Fan Hub',
-        url: 'https://gta6nexa.com',
+        '@id': `${SITE_URL}/#organization`,
+        name: SITE_NAME,
+        url: SITE_URL,
         logo: {
           '@type': 'ImageObject',
-          url: 'https://gta6nexa.com/images/gta6-hero.jpg',
+          url: `${SITE_URL}/images/gta6-hero.jpg`,
           width: 1200,
           height: 630,
         },
@@ -124,7 +125,7 @@ export default function AboutPage() {
           OUR STORY &amp; EDITORIAL STANDARDS
         </div>
         <h1 className="font-heading text-5xl sm:text-7xl text-white tracking-wide mb-4">
-          ABOUT <span className="gradient-text">GTA 6 FAN HUB</span>
+          ABOUT <span className="gradient-text">GTA 6 NEXA</span>
         </h1>
         <p className="text-gray-400 text-sm sm:text-base leading-relaxed">
           An independent, community-driven resource covering Grand Theft Auto VI news, verified cheat codes,
@@ -206,7 +207,7 @@ export default function AboutPage() {
             NON-AFFILIATION NOTICE &amp; TRADEMARK ATTRIBUTION
           </div>
           <p className="mb-2">
-            <strong>GTA 6 Fan Hub</strong> is an independent, non-commercial fan website created by enthusiasts for the gaming community.
+            <strong>GTA 6 Nexa</strong> is an independent, non-commercial fan website created by enthusiasts for the gaming community.
             This site is not affiliated with, sponsored by, authorized by, or endorsed by <strong>Rockstar Games</strong>, <strong>Take-Two Interactive Software, Inc.</strong>, or any of their subsidiaries.
           </p>
           <p>

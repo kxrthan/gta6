@@ -1,20 +1,21 @@
 import ContactClientPage from './ContactClientPage'
+import { SITE_NAME, SITE_URL } from '@/lib/site'
 
 export const metadata = {
   title: {
-    absolute: 'Contact GTA 6 Fan Hub – Submit News Tips & Feedback',
+    absolute: `Contact ${SITE_NAME} – Submit News Tips & Feedback`,
   },
   description:
-    'Contact the GTA 6 Fan Hub editorial team. Submit verified GTA 6 news tips, cheat code corrections, partnership inquiries, or general feedback.',
+    `Contact the ${SITE_NAME} editorial team. Submit verified GTA 6 news tips, cheat code corrections, partnership inquiries, or general feedback.`,
   alternates: {
-    canonical: 'https://gta6nexa.com/contact',
+    canonical: `${SITE_URL}/contact`,
   },
   openGraph: {
-    title: 'Contact GTA 6 Fan Hub – Submit News Tips & Feedback',
+    title: `Contact ${SITE_NAME} – Submit News Tips & Feedback`,
     description:
-      'Contact the GTA 6 Fan Hub editorial team. Submit verified GTA 6 news tips, cheat code corrections, partnership inquiries, or general feedback.',
-    url: 'https://gta6nexa.com/contact',
-    siteName: 'GTA 6 Fan Hub',
+      `Contact the ${SITE_NAME} editorial team. Submit verified GTA 6 news tips, cheat code corrections, partnership inquiries, or general feedback.`,
+    url: `${SITE_URL}/contact`,
+    siteName: SITE_NAME,
     locale: 'en_US',
     type: 'website',
     images: [
@@ -22,15 +23,15 @@ export const metadata = {
         url: '/images/gta6-hero.jpg',
         width: 1200,
         height: 630,
-        alt: 'Contact GTA 6 Fan Hub Editorial Office',
+        alt: `Contact ${SITE_NAME} Editorial Office`,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Contact GTA 6 Fan Hub – Submit News Tips & Feedback',
+    title: `Contact ${SITE_NAME} – Submit News Tips & Feedback`,
     description:
-      'Contact the GTA 6 Fan Hub editorial team. Submit verified GTA 6 news tips, cheat code corrections, partnership inquiries, or general feedback.',
+      `Contact the ${SITE_NAME} editorial team. Submit verified GTA 6 news tips, cheat code corrections, partnership inquiries, or general feedback.`,
     images: ['/images/gta6-hero.jpg'],
   },
 }
@@ -43,16 +44,16 @@ export default function ContactPage() {
     '@graph': [
       {
         '@type': 'ContactPage',
-        '@id': 'https://gta6nexa.com/contact#webpage',
-        url: 'https://gta6nexa.com/contact',
-        name: 'Contact GTA 6 Fan Hub – Submit News Tips & Feedback',
+        '@id': `${SITE_URL}/contact#webpage`,
+        url: `${SITE_URL}/contact`,
+        name: `Contact ${SITE_NAME} – Submit News Tips & Feedback`,
         description:
-          'Contact the GTA 6 Fan Hub editorial team. Submit verified GTA 6 news tips, cheat code corrections, partnership inquiries, or general feedback.',
+          `Contact the ${SITE_NAME} editorial team. Submit verified GTA 6 news tips, cheat code corrections, partnership inquiries, or general feedback.`,
         isPartOf: {
           '@type': 'WebSite',
-          '@id': 'https://gta6nexa.com/#website',
-          name: 'GTA 6 Fan Hub',
-          url: 'https://gta6nexa.com',
+          '@id': `${SITE_URL}/#website`,
+          name: SITE_NAME,
+          url: SITE_URL,
         },
         breadcrumb: {
           '@type': 'BreadcrumbList',
@@ -61,13 +62,13 @@ export default function ContactPage() {
               '@type': 'ListItem',
               position: 1,
               name: 'Home',
-              item: 'https://gta6nexa.com',
+              item: SITE_URL,
             },
             {
               '@type': 'ListItem',
               position: 2,
               name: 'Contact',
-              item: 'https://gta6nexa.com/contact',
+              item: `${SITE_URL}/contact`,
             },
           ],
         },

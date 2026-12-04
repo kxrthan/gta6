@@ -53,9 +53,9 @@ export default function DispatchImage({ src, alt, mainCaption, subCaption, capti
               </span>
             )}
             {actualMain && (
-              <h4 className="font-heading text-xl sm:text-2xl text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] font-bold tracking-wide leading-tight">
+              <p className="font-heading text-xl sm:text-2xl text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] font-bold tracking-wide leading-tight">
                 {actualMain}
-              </h4>
+              </p>
             )}
           </div>
         </div>

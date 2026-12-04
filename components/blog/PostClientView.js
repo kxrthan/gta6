@@ -8,6 +8,7 @@ import {
   ThumbsUp,
 } from 'lucide-react'
 import { useToast } from '@/components/ui/Toast'
+import { SITE_NAME, SITE_URL } from '@/lib/site'
 
 // Inline Social SVGs
 function XSocialIcon(props) {
@@ -35,7 +36,7 @@ export default function PostClientView({ post, headings = [] }) {
   const postUrl =
     typeof window !== 'undefined'
       ? window.location.href
-      : `https://gta6fansite.vercel.app/blog/${post.slug}`
+      : `${SITE_URL}/blog/${post.slug}`
 
   const handleCopy = () => {
     navigator.clipboard.writeText(postUrl)
@@ -53,7 +54,7 @@ export default function PostClientView({ post, headings = [] }) {
   }
 
   const shareTwitter = () => {
-    const text = encodeURIComponent(`${post.title} — GTA 6 Fan Hub`)
+    const text = encodeURIComponent(`${post.title} — ${SITE_NAME}`)
     const url = encodeURIComponent(postUrl)
     window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank')
   }

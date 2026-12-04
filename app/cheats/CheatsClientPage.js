@@ -190,6 +190,7 @@ export default function CheatsClientPage({ cheats }) {
       </div>
 
       {/* Cheats Grid */}
+      <h2 className="sr-only">Verified Cheat Codes List</h2>
       <div className="mb-6 flex justify-between items-center text-xs text-gray-400">
         <div>
           FOUND <span className="text-white font-bold">{filteredCheats.length}</span> CHEAT CODES

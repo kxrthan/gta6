@@ -1,5 +1,6 @@
 'use client'
-import { useState, useMemo } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -33,6 +34,23 @@ const COVER_SPOTLIGHTS = [
   },
 ]
 
+function BlogSearchParamSync({ onQuerySync }) {
+  const searchParams = useSearchParams()
+  const rawQuery = searchParams.get('q')
+  const normalizedQuery = typeof rawQuery === 'string' ? rawQuery.trim().slice(0, 120) : ''
+  const prevQueryRef = useRef(null)
+
+  useEffect(() => {
+    if (prevQueryRef.current === normalizedQuery) return
+    const isInitial = prevQueryRef.current === null
+    prevQueryRef.current = normalizedQuery
+    if (isInitial && !normalizedQuery) return
+    onQuerySync(normalizedQuery)
+  }, [normalizedQuery, onQuerySync])
+
+  return null
+}
+
 export default function BlogClientPage({ posts, categories }) {
   const [activeCoverIndex, setActiveCoverIndex] = useState(0)
   const [search, setSearch] = useState('')
@@ -40,6 +58,11 @@ export default function BlogClientPage({ posts, categories }) {
   const [selectedTag, setSelectedTag] = useState(null)
   const [currentPage, setCurrentPage] = useState(1)
   const postsPerPage = 6
+
+  const handleUrlQuerySync = useCallback((nextQuery) => {
+    setSearch(nextQuery)
+    setCurrentPage(1)
+  }, [])
 
   // Extract all unique tags
   const allTags = useMemo(() => {
@@ -106,6 +129,9 @@ export default function BlogClientPage({ posts, categories }) {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <Suspense fallback={null}>
+        <BlogSearchParamSync onQuerySync={handleUrlQuerySync} />
+      </Suspense>
       {/* Header Banner */}
       <div className="text-center max-w-3xl mx-auto mb-12">
         <motion.div
