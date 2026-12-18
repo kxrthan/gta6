@@ -112,7 +112,7 @@ const leonidaCountiesData = [
   },
 ]
 
-export default function MapClientPage() {
+export default function MapClientPage({ mapLocationsArticle = null }) {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       {/* Header */}
@@ -136,6 +136,17 @@ export default function MapClientPage() {
             <strong>Official Cartography Status:</strong> The State of Leonida, Vice City, Port Gellhorn, and the Keys are officially confirmed by Rockstar Games. Coordinate telemetry and boundary overlays reflect community mapping project estimates.
           </span>
         </div>
+
+        {mapLocationsArticle && (
+          <div className="mt-4">
+            <Link
+              href={`/blog/${mapLocationsArticle.slug}`}
+              className="inline-flex items-center gap-1.5 text-xs font-heading tracking-wider text-gta-pink hover:text-gta-teal transition-colors uppercase"
+            >
+              <span>EXPLORE REAL-LIFE FLORIDA INSPIRATIONS →</span>
+            </Link>
+          </div>
+        )}
       </header>
 
       {/* Leonida Tactical Map Core Engine */}

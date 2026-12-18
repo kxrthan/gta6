@@ -1,4 +1,5 @@
 import MapClientPage from './MapClientPage'
+import { getPostBySlug } from '@/lib/posts'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 
 export const metadata = {
@@ -38,7 +39,8 @@ export const metadata = {
 
 export const revalidate = 60
 
-export default function MapPage() {
+export default async function MapPage() {
+  const mapLocationsArticle = await getPostBySlug('gta-6-map-locations', false)
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -82,7 +84,7 @@ export default function MapPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <MapClientPage />
+      <MapClientPage mapLocationsArticle={mapLocationsArticle} />
     </>
   )
 }
