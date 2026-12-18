@@ -1,4 +1,5 @@
 import { getVehicles } from '@/lib/data'
+import { getPostBySlug } from '@/lib/posts'
 import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site'
 import VehiclesClientPage from './VehiclesClientPage'
 
@@ -53,7 +54,10 @@ export const metadata = {
 export const revalidate = 60
 
 export default async function VehiclesPage() {
-  const vehicles = await getVehicles()
+  const [vehicles, policeCarsArticle] = await Promise.all([
+    getVehicles(),
+    getPostBySlug('gta-6-police-cars', false),
+  ])
 
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
@@ -142,7 +146,7 @@ export default async function VehiclesPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
-      <VehiclesClientPage vehicles={vehicles} />
+      <VehiclesClientPage vehicles={vehicles} policeCarsArticle={policeCarsArticle} />
     </>
   )
 }

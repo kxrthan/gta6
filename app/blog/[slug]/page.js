@@ -13,9 +13,41 @@ import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site'
 export const dynamicParams = true
 export const revalidate = 60
 
+function slugifyHeading(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+}
+
+function getNodeText(node) {
+  if (typeof node === 'string' || typeof node === 'number') return String(node)
+  if (Array.isArray(node)) return node.map(getNodeText).join('')
+  if (node && typeof node === 'object' && node.props?.children) {
+    return getNodeText(node.props.children)
+  }
+  return ''
+}
+
 const mdxComponents = {
   DispatchImage,
   img: (props) => <DispatchImage {...props} />,
+  h2: ({ children, ...props }) => {
+    const id = props.id || slugifyHeading(getNodeText(children))
+    return (
+      <h2 id={id} className="scroll-mt-28" {...props}>
+        {children}
+      </h2>
+    )
+  },
+  h3: ({ children, ...props }) => {
+    const id = props.id || slugifyHeading(getNodeText(children))
+    return (
+      <h3 id={id} className="scroll-mt-28" {...props}>
+        {children}
+      </h3>
+    )
+  },
 }
 
 export async function generateStaticParams() {
@@ -83,10 +115,7 @@ function extractHeadings(markdown) {
   while ((match = headingRegex.exec(markdown)) !== null) {
     const level = match[1].length
     const text = match[2].trim()
-    const slug = text
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '')
+    const slug = slugifyHeading(text)
     headings.push({ level, text, slug })
   }
   return headings

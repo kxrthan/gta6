@@ -10,6 +10,7 @@ const categoryColors = {
   Guides: 'text-gta-orange border-gta-orange/50 bg-gta-orange/10',
   Cheats: 'text-gta-pink border-gta-pink/50 bg-gta-pink/10',
   Characters: 'text-gta-purple border-gta-purple/50 bg-gta-purple/10',
+  Vehicles: 'text-blue-300 border-blue-400/50 bg-blue-500/10',
   default: 'text-gray-400 border-gray-600 bg-gray-800/50',
 }
 

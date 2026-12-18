@@ -1,12 +1,13 @@
 'use client'
 import { useState, useMemo } from 'react'
+import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Search, Gauge, Shield, Zap, Compass, Siren, Flame, Volume2, Check, X } from 'lucide-react'
 import { useToast } from '@/components/ui/Toast'
 
 const categories = ['All', 'Super', 'Muscle', 'Sports', 'Police & Emergency', 'SUVs', 'Bikes', 'Boats & Air']
 
-export default function VehiclesClientPage({ vehicles }) {
+export default function VehiclesClientPage({ vehicles, policeCarsArticle = null }) {
   const [search, setSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [revvingId, setRevvingId] = useState(null)
@@ -334,15 +335,25 @@ export default function VehiclesClientPage({ vehicles }) {
                 and German automotive engineering.
               </p>
             </div>
-            <div className="p-5 rounded-xl bg-gta-card border border-gta-border/80">
-              <h3 className="font-heading text-xl text-white mb-2 flex items-center gap-2">
-                <span className="text-blue-400">★</span> VCPD LAW ENFORCEMENT FLEET
-              </h3>
-              <p className="text-xs text-gray-300 leading-relaxed font-body">
-                The Vice City Police Department deploys modern Buffalo EVX interceptors, heavy SWAT Riot carriers for
-                5-star containment, highway patrol motorcycles, and high-speed coastal patrol boats to monitor shipping
-                canals.
-              </p>
+            <div className="p-5 rounded-xl bg-gta-card border border-gta-border/80 flex flex-col justify-between">
+              <div>
+                <h3 className="font-heading text-xl text-white mb-2 flex items-center gap-2">
+                  <span className="text-blue-400">★</span> VCPD LAW ENFORCEMENT FLEET
+                </h3>
+                <p className="text-xs text-gray-300 leading-relaxed font-body">
+                  The Vice City Police Department deploys modern Buffalo EVX interceptors, heavy SWAT Riot carriers for
+                  5-star containment, highway patrol motorcycles, and high-speed coastal patrol boats to monitor shipping
+                  canals.
+                </p>
+              </div>
+              {policeCarsArticle && (
+                <Link
+                  href={`/blog/${policeCarsArticle.slug}`}
+                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-heading tracking-wider text-blue-300 hover:text-gta-teal transition-colors uppercase"
+                >
+                  READ FULL GTA 6 POLICE CARS GUIDE →
+                </Link>
+              )}
             </div>
           </div>
 
