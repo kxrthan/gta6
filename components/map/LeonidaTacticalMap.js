@@ -1,7 +1,6 @@
 'use client'
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import Image from 'next/image'
-import { motion, AnimatePresence } from 'framer-motion'
 import {
   Compass,
   Navigation,
@@ -117,19 +116,19 @@ export const LEONIDA_MAP_BLIPS = [
   },
   {
     id: 'bank-vault',
-    name: 'First National Bank of Vice City',
+    name: 'Downtown Financial District',
     type: 'heist',
-    county: 'Vice Dale County',
-    district: 'Downtown Financial',
-    coords: '25.7720° N, 80.1380° W',
+    county: 'Vice City',
+    district: 'Downtown Financial (Fan POI)',
+    coords: 'Fan Map Estimate',
     x: 76.0,
     y: 49.5,
-    threat: 'High Security (5-Star Alert)',
+    threat: 'Urban Patrol Zone',
     icon: DollarSign,
     color: '#facc15',
-    desc: 'Fortified subterranean bank vault holding $50,000,000+ in gold bullion and bearer bonds. Multi-phase heist target.',
-    loot: '$50,000,000+ Bullion & Bonds',
-    cops: 'Immediate SWAT Mobilization',
+    desc: 'High-density downtown skyline district modeled on Miami’s financial core. Exact vault locations and mission payouts vary in gameplay.',
+    loot: 'Illustrative fan-map marker',
+    cops: 'Active VCPD municipal patrols',
   },
   {
     id: 'airport-mia',
@@ -229,51 +228,51 @@ export const LEONIDA_MAP_BLIPS = [
   },
   {
     id: 'lake-leonida-refinery',
-    name: 'Ambrosia Agri-Corridor & Refinery',
+    name: 'Ambrosia Industrial Belt',
     type: 'heist',
-    county: 'Leonard County',
-    district: 'Lake Leonida Shore',
-    coords: '26.1420° N, 80.3840° W',
+    county: 'Ambrosia',
+    district: 'Inland Heartland',
+    coords: 'Fan Map Estimate',
     x: 68.0,
     y: 28.0,
-    threat: 'Industrial Security (3-Star)',
+    threat: 'Rural Industrial',
     icon: DollarSign,
     color: '#facc15',
-    desc: 'Massive agricultural sugar refineries, freight train depot, and chemical silos bordering the immense freshwater Lake Leonida.',
-    loot: 'Freight Shipments & Industrial Payroll',
-    cops: 'State Troopers Patrol Highway',
+    desc: 'Official inland region featuring sugar-refining industry and agricultural highways inspired by Florida’s Lake Okeechobee area.',
+    loot: 'Regional industrial setting',
+    cops: 'County / highway patrols',
   },
   {
     id: 'mount-kalaga-dam',
-    name: 'Mount Kalaga Hydroelectric Complex',
+    name: 'Mount Kalaga National Park',
     type: 'bunker',
-    county: 'Lummox County',
-    district: 'Northern Mountain Range',
-    coords: '26.4150° N, 80.6100° W',
+    county: 'Mount Kalaga',
+    district: 'Northern Border Wilderness',
+    coords: 'Fan Map Estimate',
     x: 52.0,
     y: 12.0,
-    threat: 'Military Installation (5-Star)',
+    threat: 'Remote Wilderness',
     icon: Crosshair,
     color: '#a855f7',
-    desc: 'Heavily fortified underground bunker complex and massive hydroelectric dam in northern Leonida. Decrypted file telemetry reveals enterable subterranean tracks.',
-    loot: 'Military Prototypes & Radar Jammer',
-    cops: 'Armed PMC & High-Voltage Perimeter',
+    desc: 'Official northern wilderness region featuring forested highlands, rivers, canyons, and off-road trails. No underground military bunker is officially confirmed.',
+    loot: 'Wilderness exploration & trails',
+    cops: 'Remote backcountry',
   },
   {
     id: 'key-zancudo-naval',
-    name: 'Key Zancudo Naval Air Station',
+    name: 'Leonida Keys Archipelago',
     type: 'airport',
-    county: 'Gator Keys',
-    district: 'Southern Archipelago Runway',
-    coords: '24.5551° N, 81.7800° W',
+    county: 'Leonida Keys',
+    district: 'Southern Island Chain',
+    coords: 'Fan Map Estimate',
     x: 24.0,
     y: 91.5,
-    threat: 'Military War Zone (5-Star)',
+    threat: 'Coastal Archipelago',
     icon: Plane,
     color: '#00E5FF',
-    desc: 'Fortified naval airbase at the southwest tip of the Gator Keys archipelago. Houses P-996 Lazer jet fighters, attack boats, and SAM missile batteries.',
-    loot: 'Military Jet Fighters & Heavy Ordnance',
-    cops: 'Lethal Shoot-on-Sight Authorization',
+    desc: 'Official southern chain of tropical islands linked by coastal bridges inspired by Florida’s Overseas Highway and Keys.',
+    loot: 'Marinas, bridges & coastal access',
+    cops: 'Regional coastal patrol',
   },
   {
     id: 'kelly-quarry',
@@ -320,7 +319,7 @@ export const LEONIDA_COUNTIES_INFO = [
     name: 'GATOR KEYS',
     tag: 'SOUTHERN KEYS',
     color: 'border-cyan-400 text-cyan-400',
-    desc: 'Tropical islands connected by monumental bridges leading to the Key Zancudo Naval Air Station.',
+    desc: 'Tropical island chain linked by coastal bridges inspired by Florida’s Overseas Highway.',
   },
   {
     name: 'LEONIDA WETLANDS',
@@ -338,7 +337,7 @@ export const LEONIDA_COUNTIES_INFO = [
     name: 'LUMMOX COUNTY',
     tag: 'NORTHERN PEAKS',
     color: 'border-purple-400 text-purple-400',
-    desc: 'Rugged northern mountain ranges, Mount Kalaga hydroelectric dam, and enterable underground complexes.',
+    desc: 'Mount Kalaga National Park — northern forested highlands, canyons, rivers, and backcountry trails.',
   },
   {
     name: 'KELLY COUNTY',
@@ -359,8 +358,29 @@ export default function LeonidaTacticalMap({
   const [zoom, setZoom] = useState(1)
   const [soundEnabled, setSoundEnabled] = useState(true)
   const [mapMode, setMapMode] = useState('satellite') // 'satellite' | 'vector'
+  const [sweepPaused, setSweepPaused] = useState(true)
   const mapContainerRef = useRef(null)
   const { addToast } = useToast()
+
+  useEffect(() => {
+    const el = mapContainerRef.current
+    if (!el) return
+    let inView = false
+    const update = () => setSweepPaused(document.hidden || !inView)
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? false
+        update()
+      },
+      { threshold: 0.05 }
+    )
+    observer.observe(el)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', update)
+    }
+  }, [])
 
   // Player position (Jason & Lucia starting near Ocean View Safehouse)
   const playerPos = { x: 86.0, y: 54.0 }
@@ -411,8 +431,9 @@ export default function LeonidaTacticalMap({
     return { miles, etaMins }
   }
 
-  const filteredBlips = LEONIDA_MAP_BLIPS.filter(
-    (b) => selectedFilter === 'all' || b.type === selectedFilter
+  const filteredBlips = useMemo(
+    () => LEONIDA_MAP_BLIPS.filter((b) => selectedFilter === 'all' || b.type === selectedFilter),
+    [selectedFilter]
   )
 
   return (
@@ -558,12 +579,12 @@ export default function LeonidaTacticalMap({
           {/* Subtle Retro Grid Lines */}
           <div className="absolute inset-0 retro-grid opacity-25 pointer-events-none" />
 
-          {/* Animated Circular Radar Sweep Scanner */}
+          {/* Animated Circular Radar Sweep Scanner (GPU CSS, paused offscreen/hidden) */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-25 z-0">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 7, repeat: Infinity, ease: 'linear' }}
-              className="w-[140%] h-[140%] rounded-full pointer-events-none"
+            <div
+              className={`w-[140%] h-[140%] rounded-full pointer-events-none gta-radar-sweep ${
+                sweepPaused ? 'gta-anim-paused' : ''
+              }`}
               style={{
                 background:
                   'conic-gradient(from 0deg, rgba(0, 229, 255, 0.32) 0deg, transparent 50deg, transparent 360deg)',
@@ -574,28 +595,24 @@ export default function LeonidaTacticalMap({
           {/* Radar HUD Overlay Elements */}
           <div className="absolute top-3 left-3 z-20 flex flex-col gap-1 pointer-events-none">
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-black/80 border border-gta-teal/40 backdrop-blur-sm text-[10px] font-heading tracking-widest text-gta-teal">
-              <span className="w-1.5 h-1.5 rounded-full bg-gta-teal animate-ping" />
-              <span>LEONIDA RECON SATELLITE ACTIVE</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-gta-teal" />
+              <span>LEONIDA FAN MAP OVERLAY</span>
             </div>
-            <div className="px-2 py-0.5 rounded bg-black/70 border border-white/10 text-[9px] font-mono text-gray-400">
+            <div className="px-2 py-0.5 rounded bg-black/70 border border-white/10 text-[9px] font-mono text-gray-300">
               SECTOR: {activeBlip ? `${activeBlip.district.toUpperCase()} · ${activeBlip.county.toUpperCase()}` : 'LEONIDA'}
             </div>
           </div>
 
           <div className="absolute bottom-3 left-3 z-20 pointer-events-none">
             <div className="px-2.5 py-1 rounded bg-black/80 border border-white/10 text-[10px] font-mono text-gray-300">
-              GPS: {activeBlip ? activeBlip.coords : '25.7617° N, 80.1918° W'}
+              REF: {activeBlip ? activeBlip.coords : 'Fan Map Estimate'}
             </div>
           </div>
 
           {/* Waypoint distance banner if waypoint active */}
           {waypoint && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="absolute top-3 right-3 z-20 flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gta-pink/20 border border-gta-pink text-white backdrop-blur-md shadow-[0_0_20px_rgba(255,46,136,0.35)]"
-            >
-              <Navigation size={14} className="text-gta-pink animate-pulse" />
+            <div className="absolute top-3 right-3 z-20 flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gta-pink/20 border border-gta-pink text-white backdrop-blur-md shadow-[0_0_20px_rgba(255,46,136,0.35)]">
+              <Navigation size={14} className="text-gta-pink" />
               <div className="text-[11px] font-heading tracking-wider">
                 <span className="text-gta-pink font-bold">ROUTE ACTIVE:</span> {waypoint.name}
                 <span className="text-gray-300 ml-2 font-mono text-[10px]">
@@ -610,7 +627,7 @@ export default function LeonidaTacticalMap({
               >
                 <X size={12} />
               </button>
-            </motion.div>
+            </div>
           )}
 
           {/* Zoomable Canvas Containing the Exact Leonida Map */}
@@ -631,6 +648,7 @@ export default function LeonidaTacticalMap({
                   alt="Official GTA 6 Leonida Island Map"
                   fill
                   priority
+                  sizes="(max-width: 1024px) 100vw, 560px"
                   className="object-contain object-center contrast-[1.08] brightness-[0.98]"
                 />
               </div>
@@ -642,16 +660,6 @@ export default function LeonidaTacticalMap({
                 }`}
                 viewBox="0 0 473 648"
               >
-                <defs>
-                  <filter id="vector-glow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feGaussianBlur stdDeviation="3" result="blur" />
-                    <feMerge>
-                      <feMergeNode in="blur" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
-                </defs>
-
                 {/* Ocean bathymetric ring contours */}
                 <ellipse cx="236" cy="324" rx="220" ry="300" fill="none" stroke="#00E5FF" strokeWidth="0.5" strokeDasharray="4 6" opacity="0.25" />
                 <ellipse cx="236" cy="324" rx="180" ry="240" fill="none" stroke="#00E5FF" strokeWidth="0.5" strokeDasharray="3 5" opacity="0.2" />
@@ -669,7 +677,7 @@ export default function LeonidaTacticalMap({
                 {/* Mariana County Southwest */}
                 <path d="M 140 370 Q 220 440 230 520" fill="none" stroke="#FF8A3D" strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
                 {/* Gator Keys Bridge Highway Vector */}
-                <path d="M 320 530 Q 260 590 120 600" fill="none" stroke="#00E5FF" strokeWidth="1.8" strokeDasharray="2 3" opacity="0.8" filter="url(#vector-glow)" />
+                <path d="M 320 530 Q 260 590 120 600" fill="none" stroke="#00E5FF" strokeWidth="1.8" strokeDasharray="2 3" opacity="0.85" />
 
                 {/* Waypoint Route Line from Player to Waypoint */}
                 {waypoint && (
@@ -681,7 +689,6 @@ export default function LeonidaTacticalMap({
                     stroke="#FF2E88"
                     strokeWidth="2.5"
                     strokeDasharray="6 4"
-                    filter="url(#vector-glow)"
                     className="animate-pulse"
                   />
                 )}
@@ -725,15 +732,14 @@ export default function LeonidaTacticalMap({
                 const Icon = blip.icon
 
                 return (
-                  <motion.button
+                  <button
                     key={blip.id}
                     type="button"
                     onClick={() => handleSelectBlip(blip)}
                     onDoubleClick={() => handleSetWaypoint(blip)}
-                    whileHover={{ scale: 1.35 }}
-                    whileTap={{ scale: 0.9 }}
                     style={{ left: `${blip.x}%`, top: `${blip.y}%` }}
-                    className={`absolute -translate-x-1/2 -translate-y-1/2 z-20 p-1.5 rounded-full cursor-pointer transition-all shadow-xl group ${
+                    aria-label={`${blip.name} (${blip.county})`}
+                    className={`absolute -translate-x-1/2 -translate-y-1/2 z-20 p-1.5 rounded-full cursor-pointer transition-transform hover:scale-125 active:scale-95 shadow-xl group ${
                       isSelected
                         ? 'bg-gta-pink text-white ring-4 ring-gta-pink/60 shadow-[0_0_20px_#FF2E88] scale-125 z-30'
                         : isWaypoint
@@ -754,7 +760,7 @@ export default function LeonidaTacticalMap({
                       </div>
                       <div className="w-1.5 h-1.5 bg-black rotate-45 border-r border-b border-gta-teal/60 -mt-1" />
                     </div>
-                  </motion.button>
+                  </button>
                 )
               })}
             </div>
@@ -775,9 +781,9 @@ export default function LeonidaTacticalMap({
                     {activeBlip.coords}
                   </span>
                 </div>
-                <h3 className="font-heading text-xl sm:text-2xl text-white tracking-wide leading-tight">
+                <h2 className="font-heading text-xl sm:text-2xl text-white tracking-wide leading-tight">
                   {activeBlip.name}
-                </h3>
+                </h2>
                 <span className="text-xs text-gta-pink font-heading tracking-wider uppercase block mt-0.5">
                   {activeBlip.district}
                 </span>

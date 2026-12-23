@@ -46,8 +46,8 @@ export default function AboutPage() {
     },
     {
       icon: Shield,
-      title: 'Cheat Code Testing',
-      desc: 'All cheat button combinations published in our catalog are physically verified on PlayStation 5, Xbox Series X/S, or PC controllers to guarantee accuracy.',
+      title: 'Cheat Code Labeling',
+      desc: 'Community-reported button combinations for PlayStation 5 and Xbox Series X/S are clearly labeled as community-reported (not officially published by Rockstar Games) with manual-save reminders.',
     },
     {
       icon: Globe,
@@ -128,7 +128,7 @@ export default function AboutPage() {
           ABOUT <span className="gradient-text">GTA 6 NEXA</span>
         </h1>
         <p className="text-gray-400 text-sm sm:text-base leading-relaxed">
-          An independent, community-driven resource covering Grand Theft Auto VI news, verified cheat codes,
+          An independent, community-driven resource covering Grand Theft Auto VI news, reported PS5 &amp; Xbox cheat codes,
           in-depth guides, vehicle breakdowns, and Vice City interactive cartography.
         </p>
       </header>
@@ -145,8 +145,8 @@ export default function AboutPage() {
             our community assembled to build the most comprehensive, accurate, and responsive fan hub on the web.
           </p>
           <p className="text-sm sm:text-base leading-relaxed text-gray-300">
-            Our mission is simple: provide players with rigorously verified news, tested cheat codes, high-speed interactive map
-            exploration, and detailed vehicle performance statistics without misleading clickbait or unverified rumors.
+            Our mission is simple: provide players with rigorously sourced news, clearly labeled community-reported cheat codes, interactive map
+            exploration, and vehicle references without misleading clickbait or unverified rumors.
           </p>
         </section>
 

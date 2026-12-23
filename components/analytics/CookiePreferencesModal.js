@@ -88,8 +88,8 @@ export default function CookiePreferencesModal() {
               </span>
             </div>
             <p className="text-xs sm:text-sm text-gray-300 font-body leading-relaxed">
-              Supports core website functionality such as saving your consent preferences, splash screen session state,
-              and secure admin authentication cookies. Essential storage cannot be disabled.
+              Supports core website functionality such as saving your consent preferences and secure admin
+              authentication cookies. Essential storage cannot be disabled.
             </p>
           </div>
 

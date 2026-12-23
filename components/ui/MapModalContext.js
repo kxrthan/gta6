@@ -1,6 +1,11 @@
 'use client'
 import { createContext, useContext, useState, useEffect } from 'react'
-import GtaMapModal from '@/components/home/GtaMapModal'
+import dynamic from 'next/dynamic'
+
+// Lazy-load the heavy interactive map modal so it is never bundled on initial load of non-map pages
+const GtaMapModal = dynamic(() => import('@/components/home/GtaMapModal'), {
+  ssr: false,
+})
 
 const MapModalContext = createContext(null)
 
@@ -36,7 +41,9 @@ export function MapModalProvider({ children }) {
   return (
     <MapModalContext.Provider value={{ isOpen, openMap, closeMap }}>
       {children}
-      <GtaMapModal isOpen={isOpen} onClose={closeMap} initialBlipId={activeBlipId} />
+      {isOpen && (
+        <GtaMapModal isOpen={isOpen} onClose={closeMap} initialBlipId={activeBlipId} />
+      )}
     </MapModalContext.Provider>
   )
 }

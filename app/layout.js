@@ -16,7 +16,7 @@ const bebasNeue = Bebas_Neue({
   weight: '400',
   subsets: ['latin'],
   variable: '--font-bebas',
-  display: 'swap',
+  display: 'optional',
 })
 
 const inter = Inter({
@@ -31,8 +31,8 @@ export const metadata = {
     default: `${SITE_NAME} | News, Cheats, Guides & Vice City Intel`,
     template: `%s | ${SITE_NAME}`,
   },
-  description: 'Your ultimate source for GTA 6 news, verified cheat codes, daily guides, interactive map intel, and Vice City blogs.',
-  keywords: ['GTA 6', 'Grand Theft Auto 6', 'GTA VI', 'cheat codes', 'Vice City', 'Rockstar Games', 'PS5 cheats', 'Xbox cheats', 'PC cheats', 'Lucia', 'Jason'],
+  description: 'Independent GTA 6 resource covering news, guides, reported PS5 and Xbox cheat codes, vehicles, and Leonida map info.',
+  keywords: ['GTA 6', 'Grand Theft Auto 6', 'GTA VI', 'cheat codes', 'Vice City', 'Leonida', 'Rockstar Games', 'PS5 cheats', 'Xbox cheats', 'Lucia', 'Jason'],
   authors: [{ name: `${SITE_NAME} Team` }],
   creator: SITE_NAME,
   icons: {

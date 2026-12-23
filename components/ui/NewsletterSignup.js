@@ -100,8 +100,7 @@ export default function NewsletterSignup() {
           </h2>
 
           <p className="text-gray-400 text-sm sm:text-base max-w-2xl mx-auto mb-10 leading-relaxed">
-            Stay one step ahead of the cops and the competition. Subscribe for daily verified GTA 6 cheat drops,
-            leaked map coordinates, secret vehicle locations, and mission guides.
+            Stay up to date with new GTA 6 guides, vehicle updates, Leonida map breakdowns, and reported PS5 and Xbox Series X/S cheat code updates.
           </p>
 
           {status === 'success' ? (

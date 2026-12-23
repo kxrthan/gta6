@@ -8,7 +8,7 @@ const baseUrl = SITE_URL
 export const metadata = {
   title: 'Privacy Policy',
   description:
-    `Privacy Policy for ${SITE_NAME}: details on optional Google Analytics 4 usage, contact and newsletter submissions, essential storage, and third-party infrastructure providers.`,
+    `Privacy Policy for ${SITE_NAME}: optional Google Analytics 4 consent, contact and newsletter data, essential storage, and third-party providers.`,
   alternates: {
     canonical: `${baseUrl}/privacy-policy`,
   },

@@ -5,11 +5,9 @@ import CheatsClientPage from './CheatsClientPage'
 const baseUrl = SITE_URL
 
 export const metadata = {
-  title: {
-    absolute: 'GTA 6 Cheat Codes: Confirmed Cheats & Controller Combos (PS5 & Xbox)',
-  },
+  title: 'GTA 6 Cheat Codes for PS5 & Xbox',
   description:
-    'Complete GTA 6 cheat codes list for PlayStation 5 and Xbox Series X/S. Verified D-Pad button sequences, activation instructions, and trophy warnings.',
+    'GTA 6 cheat codes list for PlayStation 5 and Xbox Series X/S with D-Pad button sequences, activation steps, and trophy warnings.',
   keywords: [
     'GTA 6 cheat codes',
     'GTA 6 PS5 cheats',
@@ -27,9 +25,9 @@ export const metadata = {
     locale: 'en_US',
     siteName: SITE_NAME,
     url: `${baseUrl}/cheats`,
-    title: 'GTA 6 Cheat Codes: Confirmed Cheats & Controller Combos (PS5 & Xbox)',
+    title: `GTA 6 Cheat Codes for PS5 & Xbox | ${SITE_NAME}`,
     description:
-      'Complete GTA 6 cheat codes list for PlayStation 5 and Xbox Series X/S. Verified D-Pad button sequences, activation instructions, and trophy warnings.',
+      'GTA 6 cheat codes list for PlayStation 5 and Xbox Series X/S with D-Pad button sequences, activation steps, and trophy warnings.',
     images: [
       {
         url: `${baseUrl}${DEFAULT_OG_IMAGE}`,
@@ -41,9 +39,9 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'GTA 6 Cheat Codes: Confirmed Cheats & Controller Combos (PS5 & Xbox)',
+    title: `GTA 6 Cheat Codes for PS5 & Xbox | ${SITE_NAME}`,
     description:
-      'Complete GTA 6 cheat codes list for PlayStation 5 and Xbox Series X/S. Verified D-Pad button sequences, activation instructions, and trophy warnings.',
+      'GTA 6 cheat codes list for PlayStation 5 and Xbox Series X/S with D-Pad button sequences, activation steps, and trophy warnings.',
     images: [`${baseUrl}${DEFAULT_OG_IMAGE}`],
   },
 }
@@ -76,7 +74,7 @@ export default async function CheatsPage() {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: 'GTA 6 Cheat Codes Directory',
-    description: 'Active controller button sequences and verified cheat code dispatches for GTA 6 on PS5 and Xbox.',
+    description: 'Community-reported controller button sequences for GTA 6 on PS5 and Xbox Series X/S. Not officially published by Rockstar Games; save before testing.',
     numberOfItems: cheats.length,
     itemListElement: cheats.map((c, index) => ({
       '@type': 'ListItem',

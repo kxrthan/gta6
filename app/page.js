@@ -164,10 +164,12 @@ export default async function HomePage() {
               <h2 className="font-heading text-4xl sm:text-5xl text-white tracking-wide">
                 GTA 6 <span className="text-gta-pink neon-text-pink">VEHICLES</span>
               </h2>
+              <p className="text-xs text-gray-400 font-body mt-1">
+                Stats below are illustrative fan estimates — Rockstar Games does not publish official speed or 0–60 figures.
+              </p>
             </div>
             <Link
               href="/vehicles"
-              aria-label="Explore all GTA 6 vehicles, supercars, and performance statistics"
               className="inline-flex items-center gap-2 text-gta-teal hover:text-white font-heading text-sm tracking-wider uppercase transition-colors group"
             >
               EXPLORE ALL CARS &amp; STATS
@@ -189,15 +191,14 @@ export default async function HomePage() {
                   <p className="text-xs text-gray-400 mb-4 line-clamp-2">{car.desc}</p>
                   
                   <div className="flex items-center justify-between text-xs text-gray-300 bg-black/40 p-2.5 rounded-lg border border-gta-border/60 mb-4">
-                    <span className="flex items-center gap-1"><Gauge size={12} className="text-gta-teal" /> {car.topSpeed} MPH</span>
-                    <span className="flex items-center gap-1"><Zap size={12} className="text-gta-orange" /> {car.acceleration}s (0-60)</span>
-                    <span className="flex items-center gap-1"><ShieldCheck size={12} className="text-green-400" /> {car.armor}/10 Armor</span>
+                    <span className="flex items-center gap-1"><Gauge size={12} className="text-gta-teal" /> {car.topSpeed} MPH (est.)</span>
+                    <span className="flex items-center gap-1"><Zap size={12} className="text-gta-orange" /> {car.acceleration}s 0-60 (est.)</span>
+                    <span className="flex items-center gap-1"><ShieldCheck size={12} className="text-green-400" /> {car.armor}/10 (est.)</span>
                   </div>
                 </div>
 
                 <Link
                   href="/vehicles"
-                  aria-label={`View full specifications for ${car.name}`}
                   className="text-xs font-heading tracking-widest uppercase text-gta-teal hover:text-white flex items-center justify-between"
                 >
                   <span>VIEW FULL SPECS</span>
@@ -224,7 +225,6 @@ export default async function HomePage() {
             </div>
             <Link
               href="/blog"
-              aria-label="Explore all GTA 6 news, guides, and blog posts"
               className="inline-flex items-center gap-2 text-gta-teal hover:text-white font-heading text-sm tracking-wider uppercase transition-colors group"
             >
               EXPLORE ALL POSTS

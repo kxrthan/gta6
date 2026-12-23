@@ -6,11 +6,9 @@ import VehiclesClientPage from './VehiclesClientPage'
 const baseUrl = SITE_URL
 
 export const metadata = {
-  title: {
-    absolute: 'GTA 6 Vehicles Database: Confirmed Cars, Supercars & Police Cruisers',
-  },
+  title: 'GTA 6 Vehicles List: Cars, SUVs & Police Cars',
   description:
-    'Explore the complete GTA 6 vehicle database featuring confirmed cars, supercars, muscle cars, bikes, and VCPD police cruisers spotted in Vice City and Leonida.',
+    'Explore the GTA 6 vehicles list featuring cars, SUVs, supercars, muscle cars, bikes, and VCPD police cruisers across Vice City and Leonida.',
   keywords: [
     'GTA 6 vehicles',
     'GTA 6 cars',
@@ -30,9 +28,9 @@ export const metadata = {
     locale: 'en_US',
     siteName: SITE_NAME,
     url: `${baseUrl}/vehicles`,
-    title: 'GTA 6 Vehicles Database: Confirmed Cars, Supercars & Police Cruisers',
+    title: `GTA 6 Vehicles List: Cars, SUVs & Police Cars | ${SITE_NAME}`,
     description:
-      'Complete database of confirmed GTA 6 cars, supercars, muscle cars, bikes, and VCPD police cruisers spotted in Vice City and Leonida.',
+      'Explore the GTA 6 vehicles list featuring cars, SUVs, supercars, muscle cars, bikes, and VCPD police cruisers across Vice City and Leonida.',
     images: [
       {
         url: `${baseUrl}${DEFAULT_OG_IMAGE}`,
@@ -44,9 +42,9 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'GTA 6 Vehicles Database: Confirmed Cars, Supercars & Police Cruisers',
+    title: `GTA 6 Vehicles List: Cars, SUVs & Police Cars | ${SITE_NAME}`,
     description:
-      'Complete database of confirmed GTA 6 cars, supercars, muscle cars, bikes, and VCPD police cruisers spotted in Vice City and Leonida.',
+      'Explore the GTA 6 vehicles list featuring cars, SUVs, supercars, muscle cars, bikes, and VCPD police cruisers across Vice City and Leonida.',
     images: [`${baseUrl}${DEFAULT_OG_IMAGE}`],
   },
 }
@@ -82,7 +80,7 @@ export default async function VehiclesPage() {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: 'GTA 6 Vehicle Database',
-    description: 'Comprehensive catalog of vehicles spotted and confirmed for Grand Theft Auto VI in Leonida.',
+    description: 'Catalog of vehicles tracked from official Rockstar media and community listings for Grand Theft Auto VI in Leonida. Numeric stats on-page are illustrative fan estimates.',
     numberOfItems: vehicles.length,
     itemListElement: vehicles.map((v, index) => ({
       '@type': 'ListItem',

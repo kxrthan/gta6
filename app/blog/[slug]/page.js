@@ -57,11 +57,47 @@ export async function generateStaticParams() {
   }))
 }
 
+// Temporary non-DB SEO metadata overrides to keep H1s, slugs, and production records untouched.
+// Long-term recommendation: add nullable seo_title / seo_description columns to public.posts.
+const SEO_METADATA_OVERRIDES = {
+  'gta-6-police-cars': {
+    title: 'GTA 6 Police Cars: All Known Police Vehicles',
+  },
+  'gta-6-map-locations': {
+    title: 'GTA 6 Map Locations & Real-Life Inspirations',
+  },
+  'top-10-things-to-do-first': {
+    title: 'GTA 6 Beginner Guide: Essential Tips',
+    description:
+      'Master Vice City and Leonida with essential GTA 6 beginner tips covering Lucia and Jason, combat, exploration, and smart early-game priorities.',
+  },
+  'new-leaked-map-coordinates-discovered': {
+    title: 'GTA 6 Map: Vice City & Leonida Locations',
+    description:
+      'Explore the GTA 6 map of Vice City and Leonida, including major districts, Grassrivers wetlands, coastal Keys, and confirmed locations.',
+  },
+  'gta6-release-date-confirmed': {
+    title: 'GTA 6 Release Date: Nov 19, 2026 & Platforms',
+    description:
+      'GTA 6 launched November 19, 2026 on PS5 and Xbox Series X/S. Review platforms, Rockstar details, Leonida regions, and PC status FAQs.',
+  },
+  'complete-cheat-codes-guide': {
+    title: 'GTA 6 Cheat Codes: Reported PS5 & Xbox List',
+    description:
+      'Community-reported GTA 6 cheat codes for PS5 and Xbox Series X/S, including reported cash, focus, attack force, weather codes, and save warnings.',
+  },
+}
+
 export async function generateMetadata({ params }) {
   const post = await getPostBySlug(params.slug)
   if (!post) {
     return { title: `Post Not Found | ${SITE_NAME}` }
   }
+
+  const override = SEO_METADATA_OVERRIDES[post.slug] || {}
+  const seoTitle = post.seoTitle || override.title || post.title
+  const seoDescription = post.seoDescription || override.description || post.excerpt
+  const fullTitle = `${seoTitle} | ${SITE_NAME}`
 
   const baseUrl = SITE_URL
   const canonicalUrl = `${baseUrl}/blog/${post.slug}`
@@ -71,16 +107,16 @@ export async function generateMetadata({ params }) {
 
   return {
     title: {
-      absolute: `${post.title} | ${SITE_NAME}`,
+      absolute: fullTitle,
     },
-    description: post.excerpt,
+    description: seoDescription,
     keywords: post.tags || ['GTA 6', 'Vice City', 'Grand Theft Auto VI'],
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: `${post.title} | ${SITE_NAME}`,
-      description: post.excerpt,
+      title: fullTitle,
+      description: seoDescription,
       url: canonicalUrl,
       siteName: SITE_NAME,
       locale: 'en_US',
@@ -99,8 +135,8 @@ export async function generateMetadata({ params }) {
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${post.title} | ${SITE_NAME}`,
-      description: post.excerpt,
+      title: fullTitle,
+      description: seoDescription,
       images: [ogImageUrl],
     },
   }
@@ -296,14 +332,16 @@ export default async function SinglePostPage({ params }) {
               <div className="absolute bottom-6 left-6 right-6 z-20 flex items-end justify-between">
                 <div>
                   <span className="font-heading text-xs tracking-widest text-gta-teal uppercase block mb-1 drop-shadow">
-                    {post.coverSubCaption || 'VICE CITY POLICE DEPARTMENT ARCHIVE // RECON PHOTO'}
+                    {post.coverSubCaption || 'EDITORIAL FEATURE // GTA 6 NEXA'}
                   </span>
                   <span className="font-heading text-2xl sm:text-3xl text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] font-bold">
                     {post.coverMainCaption || `CASE FILE #${post.slug.toUpperCase().slice(0, 10)}`}
                   </span>
                 </div>
                 <span className="hidden sm:inline-block px-3 py-1 rounded bg-black/75 border border-gta-pink/50 text-gta-pink font-heading text-xs tracking-widest uppercase backdrop-blur-md">
-                  OFFICIAL INTEL
+                  {/ai-generated/i.test(post.coverSubCaption || '')
+                    ? 'AI ILLUSTRATION'
+                    : 'EDITORIAL COVER'}
                 </span>
               </div>
             </div>
@@ -339,7 +377,7 @@ export default async function SinglePostPage({ params }) {
                 </div>
                 <p className="text-xs text-gray-400 font-body leading-relaxed">
                   Covering Miami&apos;s criminal underbelly and Rockstar Games releases since 2002.
-                  Providing daily news, verified cheat codes, and tactical walkthroughs for GTA 6.
+                  Providing daily news, reported PS5 &amp; Xbox cheat codes, and tactical walkthroughs for GTA 6.
                 </p>
               </div>
             </div>

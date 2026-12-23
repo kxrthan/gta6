@@ -1,10 +1,9 @@
 'use client'
-import { useState, useMemo } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useDeferredValue, useMemo, useState } from 'react'
 import { Search, Copy, Check, AlertTriangle, Sparkles, X, Gamepad, Terminal } from 'lucide-react'
 import { useToast } from '@/components/ui/Toast'
 
-const platforms = ['All', 'PS5', 'Xbox', 'PC']
+const platforms = ['All', 'PS5', 'Xbox']
 const categories = ['All', 'Weapons', 'Vehicles', 'Player', 'Wanted', 'World']
 
 const categoryThemes = {
@@ -37,6 +36,7 @@ const categoryThemes = {
 
 export default function CheatsClientPage({ cheats }) {
   const [search, setSearch] = useState('')
+  const deferredSearch = useDeferredValue(search)
   const [selectedPlatform, setSelectedPlatform] = useState('All')
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [copiedId, setCopiedId] = useState(null)
@@ -45,21 +45,22 @@ export default function CheatsClientPage({ cheats }) {
   const handleCopyCode = (cheat, platformKey, code) => {
     navigator.clipboard.writeText(code)
     setCopiedId(`${cheat.id}-${platformKey}`)
-    addToast(`${cheat.name} activated for ${platformKey.toUpperCase()}!`, 'cheat', 3000)
+    addToast(`${cheat.name} copied for ${platformKey.toUpperCase()}!`, 'cheat', 3000)
     setTimeout(() => setCopiedId(null), 2000)
   }
 
   const filteredCheats = useMemo(() => {
+    const q = deferredSearch.trim().toLowerCase()
     return cheats.filter((cheat) => {
       const matchesSearch =
-        !search ||
-        cheat.name.toLowerCase().includes(search.toLowerCase()) ||
-        cheat.description.toLowerCase().includes(search.toLowerCase()) ||
-        (cheat.combo && cheat.combo.toLowerCase().includes(search.toLowerCase())) ||
-        (cheat.ps5 && cheat.ps5.toLowerCase().includes(search.toLowerCase())) ||
-        (cheat.xbox && cheat.xbox.toLowerCase().includes(search.toLowerCase())) ||
-        (cheat.pc && cheat.pc.toLowerCase().includes(search.toLowerCase())) ||
-        (cheat.effect && cheat.effect.toLowerCase().includes(search.toLowerCase()))
+        !q ||
+        cheat.name.toLowerCase().includes(q) ||
+        cheat.description.toLowerCase().includes(q) ||
+        (cheat.combo && cheat.combo.toLowerCase().includes(q)) ||
+        (cheat.ps5 && cheat.ps5.toLowerCase().includes(q)) ||
+        (cheat.xbox && cheat.xbox.toLowerCase().includes(q)) ||
+        (cheat.pc && cheat.pc.toLowerCase().includes(q)) ||
+        (cheat.effect && cheat.effect.toLowerCase().includes(q))
 
       const matchesCategory =
         selectedCategory === 'All' || cheat.category === selectedCategory
@@ -67,12 +68,11 @@ export default function CheatsClientPage({ cheats }) {
       const matchesPlatform =
         selectedPlatform === 'All' ||
         (selectedPlatform === 'PS5' && cheat.ps5) ||
-        (selectedPlatform === 'Xbox' && cheat.xbox) ||
-        (selectedPlatform === 'PC' && cheat.pc)
+        (selectedPlatform === 'Xbox' && cheat.xbox)
 
       return matchesSearch && matchesCategory && matchesPlatform
     })
-  }, [cheats, search, selectedCategory, selectedPlatform])
+  }, [cheats, deferredSearch, selectedCategory, selectedPlatform])
 
   const clearFilters = () => {
     setSearch('')
@@ -84,24 +84,16 @@ export default function CheatsClientPage({ cheats }) {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       {/* Header Banner */}
       <div className="text-center max-w-3xl mx-auto mb-12">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-gta-orange/40 bg-gta-orange/10 text-gta-orange text-xs font-heading tracking-[0.25em] mb-4"
-        >
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-gta-orange/40 bg-gta-orange/10 text-gta-orange text-xs font-heading tracking-[0.25em] mb-4">
           <Gamepad size={14} />
-          VERIFIED CHEAT CODES DATABASE
-        </motion.div>
-        <motion.h1
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="font-heading text-5xl sm:text-7xl text-white tracking-wide mb-4"
-        >
+          REPORTED CHEAT CODES DATABASE
+        </div>
+        <h1 className="font-heading text-5xl sm:text-7xl text-white tracking-wide mb-4">
           GTA 6 <span className="text-gta-orange neon-text-orange">CHEAT CODES</span>
-        </motion.h1>
+        </h1>
         <p className="text-gray-400 text-sm sm:text-base leading-relaxed mb-6">
-          Every button combination and console command for PlayStation 5, Xbox Series X/S, and PC.
-          Click any code below to copy it with instant activation confirmation.
+          Community-reported button combinations for PlayStation 5 and Xbox Series X/S. Rockstar Games has not announced a PC version.
+          Click any code below to copy it for single-player story mode.
         </p>
 
         {/* Warning Notice */}
@@ -116,13 +108,14 @@ export default function CheatsClientPage({ cheats }) {
         <div className="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
           {/* Search Bar */}
           <div className="relative flex-1">
-            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
+            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by code name, effect, vehicle, PC keyword..."
-              className="w-full pl-11 pr-10 py-3 bg-gta-dark/90 border border-gta-border/80 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-gta-orange focus:ring-1 focus:ring-gta-orange font-body text-sm transition-all"
+              placeholder="Search by code name, effect, or button sequence..."
+              aria-label="Search GTA 6 cheat codes"
+              className="w-full pl-11 pr-10 py-3 bg-gta-dark/90 border border-gta-border/80 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-gta-orange focus:ring-1 focus:ring-gta-orange font-body text-sm transition-all"
             />
             {search && (
               <button
@@ -190,14 +183,14 @@ export default function CheatsClientPage({ cheats }) {
       </div>
 
       {/* Cheats Grid */}
-      <h2 className="sr-only">Verified Cheat Codes List</h2>
+      <h2 className="sr-only">Reported Cheat Codes List</h2>
       <div className="mb-6 flex justify-between items-center text-xs text-gray-400">
         <div>
           FOUND <span className="text-white font-bold">{filteredCheats.length}</span> CHEAT CODES
         </div>
         <div className="flex items-center gap-2 text-[11px]">
-          <span className="w-2 h-2 rounded-full bg-green-400" />
-          <span>ALL CODES TESTED & WORKING</span>
+          <span className="w-2 h-2 rounded-full bg-yellow-400" />
+          <span>COMMUNITY-REPORTED CODES — SAVE BEFORE TESTING</span>
         </div>
       </div>
 
@@ -207,11 +200,9 @@ export default function CheatsClientPage({ cheats }) {
             const theme = categoryThemes[cheat.category] || categoryThemes.Weapons
 
             return (
-              <motion.div
+              <div
                 key={cheat.id}
-                whileHover={{ y: -4 }}
-                transition={{ duration: 0.2 }}
-                className={`card-gta p-6 border border-gta-border/80 ${theme.border} ${theme.glow} flex flex-col justify-between transition-all duration-300 relative`}
+                className={`card-gta p-6 border border-gta-border/80 ${theme.border} ${theme.glow} flex flex-col justify-between hover:-translate-y-1 transition-all duration-200 relative`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
@@ -327,7 +318,7 @@ export default function CheatsClientPage({ cheats }) {
                     </div>
                   )}
                 </div>
-              </motion.div>
+              </div>
             )
           })}
         </div>

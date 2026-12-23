@@ -4,8 +4,16 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import { usePathname } from 'next/navigation'
 
 export const GA_MEASUREMENT_ID = 'G-DE10S64YR9'
+export const CANONICAL_ANALYTICS_HOSTNAME = 'gta6nexa.com'
 export const CONSENT_STORAGE_KEY = 'gta6nexa_cookie_consent'
 export const CONSENT_POLICY_VERSION = '1.0'
+
+export function isCanonicalProductionHost() {
+  if (process.env.NODE_ENV !== 'production' || typeof window === 'undefined') {
+    return false
+  }
+  return window.location.hostname === CANONICAL_ANALYTICS_HOSTNAME
+}
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
@@ -36,11 +44,11 @@ function ensureConsentDefaults() {
   }
 }
 
-function applyGoogleConsentState(analyticsGranted, isAdminRoute) {
+function applyGoogleConsentState(analyticsGranted, isAdminRoute, canonicalHostAllowed = isCanonicalProductionHost()) {
   if (typeof window === 'undefined') return
   ensureConsentDefaults()
 
-  const shouldEnableAnalytics = Boolean(analyticsGranted && !isAdminRoute)
+  const shouldEnableAnalytics = Boolean(canonicalHostAllowed && analyticsGranted && !isAdminRoute)
   window[`ga-disable-${GA_MEASUREMENT_ID}`] = !shouldEnableAnalytics
 
   pushGtag('consent', 'update', {
@@ -93,46 +101,49 @@ export function ConsentProvider({ children }) {
   const isAdminRoute = Boolean(pathname?.startsWith('/admin'))
 
   const [hydrated, setHydrated] = useState(false)
+  const [isCanonicalHost, setIsCanonicalHost] = useState(false)
   const [consent, setConsent] = useState(null)
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false)
 
   // Hydrate persisted first-party consent preference once on mount
   useIsomorphicLayoutEffect(() => {
     ensureConsentDefaults()
+    const allowedHost = isCanonicalProductionHost()
+    setIsCanonicalHost(allowedHost)
     const stored = readStoredConsent()
     setConsent(stored)
     setHydrated(true)
   }, [])
 
-  // Keep Google Consent Mode & ga-disable flag synchronized with route & consent changes
+  // Keep Google Consent Mode & ga-disable flag synchronized with route, host & consent changes
   useIsomorphicLayoutEffect(() => {
     if (!hydrated) return
-    applyGoogleConsentState(Boolean(consent?.analytics), isAdminRoute)
-  }, [hydrated, consent, isAdminRoute])
+    applyGoogleConsentState(Boolean(consent?.analytics), isAdminRoute, isCanonicalHost)
+  }, [hydrated, consent, isAdminRoute, isCanonicalHost])
 
   const acceptAll = useCallback(() => {
     const next = writeStoredConsent('accepted', true)
     setConsent(next)
-    applyGoogleConsentState(true, isAdminRoute)
+    applyGoogleConsentState(true, isAdminRoute, isCanonicalHost)
     setIsPreferencesOpen(false)
-  }, [isAdminRoute])
+  }, [isAdminRoute, isCanonicalHost])
 
   const rejectOptional = useCallback(() => {
     const next = writeStoredConsent('rejected', false)
     setConsent(next)
-    applyGoogleConsentState(false, isAdminRoute)
+    applyGoogleConsentState(false, isAdminRoute, isCanonicalHost)
     setIsPreferencesOpen(false)
-  }, [isAdminRoute])
+  }, [isAdminRoute, isCanonicalHost])
 
   const savePreferences = useCallback(
     (analyticsEnabled) => {
       const enabled = Boolean(analyticsEnabled)
       const next = writeStoredConsent('customized', enabled)
       setConsent(next)
-      applyGoogleConsentState(enabled, isAdminRoute)
+      applyGoogleConsentState(enabled, isAdminRoute, isCanonicalHost)
       setIsPreferencesOpen(false)
     },
-    [isAdminRoute]
+    [isAdminRoute, isCanonicalHost]
   )
 
   const openPreferences = useCallback(() => {
@@ -144,6 +155,7 @@ export function ConsentProvider({ children }) {
   }, [])
 
   const analyticsGranted = Boolean(hydrated && !isAdminRoute && consent?.analytics === true)
+  const shouldLoadAnalytics = Boolean(analyticsGranted && isCanonicalHost)
   const isBannerVisible = Boolean(hydrated && !isAdminRoute && consent === null && !isPreferencesOpen)
 
   return (
@@ -152,6 +164,8 @@ export function ConsentProvider({ children }) {
         hydrated,
         consent,
         analyticsGranted,
+        isCanonicalHost,
+        shouldLoadAnalytics,
         isAdminRoute,
         isBannerVisible,
         isPreferencesOpen,

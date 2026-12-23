@@ -5,7 +5,7 @@ export default function manifest() {
     name: SITE_NAME,
     short_name: SITE_NAME,
     description:
-      'Your ultimate source for GTA 6 news, verified cheat codes, daily guides, interactive map intel, and Vice City blogs.',
+      'Independent GTA 6 resource covering news, guides, reported PS5 and Xbox cheat codes, vehicles, and Leonida map info.',
     start_url: '/',
     display: 'standalone',
     background_color: '#0A0E1A',

@@ -33,11 +33,12 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Slowly fluctuate cash to give living game feeling
+  // Slowly fluctuate cash to give living game feeling (pauses when tab is hidden)
   useEffect(() => {
     const interval = setInterval(() => {
+      if (document.hidden) return
       setMoney((prev) => prev + Math.floor(Math.random() * 500) - 100)
-    }, 4000)
+    }, 6000)
     return () => clearInterval(interval)
   }, [])
 
@@ -147,28 +148,25 @@ export default function Navbar() {
 
             {/* Wanted Level Stars (Interactive) */}
             <div
-              className="flex items-center gap-1 bg-black/50 px-2.5 py-1 rounded-lg border border-gta-border/60 cursor-pointer hover:border-yellow-400/50 transition-colors"
+              className="flex items-center gap-0.5 bg-black/50 px-1.5 py-0.5 rounded-lg border border-gta-border/60 hover:border-yellow-400/50 transition-colors"
               title="Click stars to set Police Wanted Level (1-5 stars)!"
             >
               {[1, 2, 3, 4, 5].map((star) => {
                 const active = star <= wantedLevel
                 return (
-                  <motion.button
+                  <button
                     key={star}
                     type="button"
                     onClick={() => handleStarClick(star)}
-                    whileHover={{ scale: 1.3 }}
-                    whileTap={{ scale: 0.85 }}
-                    className={`text-base leading-none focus:outline-none transition-colors ${
+                    className={`w-6 h-6 flex items-center justify-center rounded text-base leading-none hover:scale-125 active:scale-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-yellow-400 transition-transform ${
                       active
-                        ? 'text-yellow-400 drop-shadow-[0_0_6px_rgba(250,204,21,0.9)] animate-pulse'
-                        : 'text-gray-700 hover:text-gray-500'
+                        ? 'text-yellow-400 drop-shadow-[0_0_6px_rgba(250,204,21,0.9)]'
+                        : 'text-gray-500 hover:text-gray-300'
                     }`}
-                    style={{ animationDuration: `${1.2 + star * 0.15}s` }}
                     aria-label={`Set wanted level to ${star}`}
                   >
                     ★
-                  </motion.button>
+                  </button>
                 )
               })}
             </div>

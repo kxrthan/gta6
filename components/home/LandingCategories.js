@@ -1,6 +1,5 @@
 'use client'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
 import {
   ArrowRight,
   Navigation,
@@ -21,7 +20,7 @@ const SECTOR_CATEGORIES = [
     border: 'border-gta-pink/40 hover:border-gta-pink',
     bg: 'bg-gta-pink/10',
     href: '/vehicles',
-    desc: 'Supercars, classic muscle, and VCPD police interceptors with full performance specs.',
+    desc: 'Supercars, muscle cars, SUVs, and VCPD police interceptors across Leonida.',
   },
   {
     name: 'Interactive Map',
@@ -30,7 +29,7 @@ const SECTOR_CATEGORIES = [
     border: 'border-green-400/40 hover:border-green-400',
     bg: 'bg-green-400/10',
     href: '/map',
-    desc: 'Vice Beach, Port Gellhorn, the Everglades, and all hidden coordinates.',
+    desc: 'Explore Vice City, Leonida Keys, Grassrivers, Port Gellhorn, Ambrosia, and Mount Kalaga.',
   },
   {
     name: 'Cheat Codes',
@@ -39,34 +38,34 @@ const SECTOR_CATEGORIES = [
     border: 'border-gta-orange/40 hover:border-gta-orange',
     bg: 'bg-gta-orange/10',
     href: '/cheats',
-    desc: 'All 20+ verified button combos for PS5, Xbox Series X/S, and PC console.',
+    desc: 'Reported D-Pad button combinations for PS5 and Xbox Series X/S.',
   },
   {
-    name: 'News & Leaks',
+    name: 'News & Updates',
     icon: Zap,
     color: 'text-gta-teal',
     border: 'border-gta-teal/40 hover:border-gta-teal',
     bg: 'bg-gta-teal/10',
     href: '/news',
-    desc: 'Official trailer breakdowns, launch updates, and verified Rockstar intelligence.',
+    desc: 'Official Rockstar Games announcements, launch details, and verified updates.',
   },
   {
-    name: 'Guides & Heists',
+    name: 'Guides & Tips',
     icon: BookOpen,
     color: 'text-yellow-400',
     border: 'border-yellow-400/40 hover:border-yellow-400',
     bg: 'bg-yellow-400/10',
     href: '/guides',
-    desc: 'Day-one tips, safehouse locations, passive real estate investments.',
+    desc: 'Beginner tips, Leonida regions, and real-life location comparisons.',
   },
   {
-    name: 'Characters & Wardrobe',
+    name: 'Characters & Cast',
     icon: Users,
-    color: 'text-gta-purple',
-    border: 'border-gta-purple/40 hover:border-gta-purple',
-    bg: 'bg-gta-purple/10',
+    color: 'text-purple-400',
+    border: 'border-purple-400/40 hover:border-purple-400',
+    bg: 'bg-purple-400/10',
     href: '/characters',
-    desc: 'Lucia & Jason safehouse dressing room, VCPD Chief Stefanie, Detective Vance, and cartel bosses.',
+    desc: 'Lucia, Jason, Leonida law enforcement, and community profiles.',
   },
 ]
 
@@ -76,10 +75,17 @@ export default function LandingCategories() {
   return (
     <div className="space-y-8">
       {/* Tactical Radar Feature Preview Banner on Landing Page */}
-      <motion.div
-        whileHover={{ scale: 1.01 }}
+      <div
         onClick={() => openMap()}
-        className="cursor-pointer relative overflow-hidden rounded-2xl border-2 border-gta-teal/60 bg-gradient-to-r from-[#070b1a] via-[#150a24] to-[#070b1a] p-6 sm:p-8 shadow-[0_0_35px_rgba(0,229,255,0.2)] group"
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            openMap()
+          }
+        }}
+        className="cursor-pointer relative overflow-hidden rounded-2xl border-2 border-gta-teal/60 bg-gradient-to-r from-[#070b1a] via-[#150a24] to-[#070b1a] p-6 sm:p-8 shadow-[0_0_35px_rgba(0,229,255,0.2)] group transition-transform hover:scale-[1.01]"
       >
         <div className="absolute inset-0 retro-grid opacity-25 pointer-events-none" />
         <div className="absolute -right-16 -top-16 w-64 h-64 bg-gta-teal/15 rounded-full blur-3xl pointer-events-none group-hover:bg-gta-pink/20 transition-all duration-500" />
@@ -87,24 +93,22 @@ export default function LandingCategories() {
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gta-teal/40 bg-gta-teal/10 text-gta-teal text-xs font-heading tracking-widest uppercase mb-3">
-              <span className="w-2 h-2 rounded-full bg-gta-teal animate-ping" />
-              LIVE VICE CITY SATELLITE HUD
+              <span className="w-2 h-2 rounded-full bg-gta-teal" />
+              INTERACTIVE LEONIDA RADAR
             </div>
             <h3 className="font-heading text-2xl sm:text-4xl text-white tracking-wide mb-2 group-hover:text-gta-teal transition-colors">
               INTERACTIVE <span className="gradient-text">GTA 6 RADAR MAP</span>
             </h3>
             <p className="text-gray-300 text-xs sm:text-sm leading-relaxed font-body">
-              Click anywhere on this panel to pop open the tactical GTA GPS radar. Pinpoint safehouses, VCPD precincts, subterranean bank vaults, and set active navigation waypoints.
+              Open the interactive fan map to browse Leonida regions, confirmed districts, and illustrative points of interest with custom waypoint routing.
             </p>
           </div>
 
           <div className="flex items-center gap-4 flex-shrink-0">
             {/* Mini Radar Visual */}
             <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-gta-teal group-hover:border-gta-pink overflow-hidden bg-black/90 flex items-center justify-center transition-colors shadow-lg">
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
-                className="absolute inset-0 origin-center rounded-full pointer-events-none"
+              <div
+                className="absolute inset-0 origin-center rounded-full pointer-events-none gta-radar-sweep"
                 style={{
                   background:
                     'conic-gradient(from 0deg, rgba(0, 229, 255, 0.45) 0deg, transparent 60deg, transparent 360deg)',
@@ -126,7 +130,7 @@ export default function LandingCategories() {
             </button>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Grid of Sector Categories */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -136,7 +140,7 @@ export default function LandingCategories() {
 
           if (isMap) {
             return (
-              <motion.div key={cat.name} whileHover={{ y: -4 }}>
+              <div key={cat.name} className="transition-transform hover:-translate-y-1">
                 <Link
                   href="/map"
                   onClick={(e) => {
@@ -150,7 +154,6 @@ export default function LandingCategories() {
                   <div className="flex items-start gap-4">
                     <div className={`p-3.5 rounded-lg ${cat.bg} ${cat.color} group-hover:scale-110 transition-transform duration-300 relative`}>
                       <Icon size={24} />
-                      <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-gta-teal animate-ping" />
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-1.5">
@@ -171,7 +174,7 @@ export default function LandingCategories() {
                     </div>
                   </div>
                 </Link>
-              </motion.div>
+              </div>
             )
           }
 
@@ -188,7 +191,7 @@ export default function LandingCategories() {
                 <div className="flex-1">
                   <h3 className={`font-heading text-2xl ${cat.color} mb-1.5 flex items-center justify-between`}>
                     {cat.name}
-                    <ArrowRight size={16} className="text-gray-600 group-hover:text-white group-hover:translate-x-1 transition-all" />
+                    <ArrowRight size={16} className="text-gray-400 group-hover:text-white group-hover:translate-x-1 transition-all" />
                   </h3>
                   <p className="text-xs text-gray-400 leading-relaxed font-body">
                     {cat.desc}

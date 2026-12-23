@@ -75,16 +75,16 @@ export default async function GuidesPage() {
 
   const faqs = [
     {
-      q: 'When will complete story mission walkthroughs be available?',
-      a: 'Full step-by-step mission guides, gold medal requirements, and story branch walkthroughs will be published on day one of the November 19, 2026 launch.',
+      q: 'Are GTA 6 story and exploration guides being updated?',
+      a: 'Grand Theft Auto VI launched on November 19, 2026, for PlayStation 5 and Xbox Series X/S. We expand our Leonida location, vehicle, and gameplay guides as details are verified.',
     },
     {
       q: 'Do cheat codes disable achievements and trophies in GTA 6?',
-      a: 'In all previous Grand Theft Auto installments, activating button cheat codes disables PlayStation trophies and Xbox achievements for that active session. We recommend keeping an unmodded clean manual save.',
+      a: 'In previous Grand Theft Auto installments and community reports for GTA 6, activating button cheat codes disables PlayStation trophies and Xbox achievements for that active session. Keep a clean manual save.',
     },
     {
       q: 'Which platforms do these GTA 6 guides cover?',
-      a: 'Our guides provide specific button prompts and tactical strategies for PlayStation 5 and Xbox Series X/S, with PC coverage following its platform release.',
+      a: 'Our guides focus on PlayStation 5 and Xbox Series X/S. Rockstar Games has not announced a PC release date.',
     },
   ]
 

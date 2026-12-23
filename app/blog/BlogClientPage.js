@@ -1,36 +1,35 @@
 'use client'
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { motion, AnimatePresence } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
 import PostCard from '@/components/ui/PostCard'
-import { Search, Filter, Tag as TagIcon, X, Sparkles, ArrowRight } from 'lucide-react'
+import { Search, Tag as TagIcon, X, Sparkles, ArrowRight } from 'lucide-react'
 
 const COVER_SPOTLIGHTS = [
   {
-    title: 'GTA 6 Release Date Officially Confirmed: Everything We Know',
+    title: 'GTA 6 Release Date: November 19, 2026 – Platforms & Launch Details',
     slug: 'gta6-release-date-confirmed',
     category: 'News',
     coverImage: '/images/posts/release-date.jpg',
-    tagline: 'LUCIA & JASON ESCAPE // VICE CITY DOCKS',
-    excerpt: 'Rockstar Games has locked in the release window. Water chases, police helicopters, and high-stakes criminal contracts.',
+    tagline: 'PLAYSTATION 5 & XBOX SERIES X/S',
+    excerpt: 'Grand Theft Auto VI launched worldwide on November 19, 2026, for PS5 and Xbox Series X/S. Review launch details and PC status.',
   },
   {
-    title: 'Top 10 Things to Do First in GTA 6 Vice City',
-    slug: 'top-10-things-to-do-first',
+    title: 'GTA 6 Map Locations and Their Real-Life Inspirations',
+    slug: 'gta-6-map-locations',
     category: 'Guides',
-    coverImage: '/images/posts/top-10.jpg',
-    tagline: 'JACK OF HEARTS // NEON STRIP DISPATCH',
-    excerpt: 'Neon lights, underground clubs, and safehouse operations. Essential day-one priorities for surviving Vice City.',
+    coverImage: '/images/posts/gta-6-map-locations.webp',
+    tagline: 'LEONIDA & FLORIDA PARALLELS',
+    excerpt: 'Explore Vice City landmarks and Leonida regions alongside the real-world Florida locations that inspired them.',
   },
   {
-    title: 'Complete GTA 6 Cheat Codes Guide: All Platforms (PS5, Xbox, PC)',
+    title: 'GTA 6 Cheat Codes: Reported PS5 & Xbox Codes & Updates',
     slug: 'complete-cheat-codes-guide',
     category: 'Cheats',
     coverImage: '/images/posts/cheats.jpg',
-    tagline: 'SYNDICATE BOSS // UNLIMITED WEAPONS & BOUNTY',
-    excerpt: 'Every confirmed button combination across PS5, Xbox Series X/S, and PC console commands.',
+    tagline: 'PS5 & XBOX SERIES X/S',
+    excerpt: 'Community-reported button combinations for PlayStation 5 and Xbox Series X/S single-player story mode.',
   },
 ]
 
@@ -54,6 +53,7 @@ function BlogSearchParamSync({ onQuerySync }) {
 export default function BlogClientPage({ posts, categories }) {
   const [activeCoverIndex, setActiveCoverIndex] = useState(0)
   const [search, setSearch] = useState('')
+  const deferredSearch = useDeferredValue(search)
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [selectedTag, setSelectedTag] = useState(null)
   const [currentPage, setCurrentPage] = useState(1)
@@ -93,15 +93,15 @@ export default function BlogClientPage({ posts, categories }) {
         (Array.isArray(post.tags) && post.tags.includes(selectedTag))
 
       const matchesSearch =
-        !search ||
-        post.title?.toLowerCase().includes(search.toLowerCase()) ||
-        post.excerpt?.toLowerCase().includes(search.toLowerCase()) ||
+        !deferredSearch ||
+        post.title?.toLowerCase().includes(deferredSearch.toLowerCase()) ||
+        post.excerpt?.toLowerCase().includes(deferredSearch.toLowerCase()) ||
         (Array.isArray(post.tags) &&
-          post.tags.some((t) => t.toLowerCase().includes(search.toLowerCase())))
+          post.tags.some((t) => t.toLowerCase().includes(deferredSearch.toLowerCase())))
 
       return matchesCategory && matchesTag && matchesSearch
     })
-  }, [posts, selectedCategory, selectedTag, search])
+  }, [posts, selectedCategory, selectedTag, deferredSearch])
 
   // Pagination calculation
   const totalPages = Math.ceil(filteredPosts.length / postsPerPage) || 1
@@ -134,24 +134,15 @@ export default function BlogClientPage({ posts, categories }) {
       </Suspense>
       {/* Header Banner */}
       <div className="text-center max-w-3xl mx-auto mb-12">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gta-teal/40 bg-gta-teal/10 text-gta-teal text-xs font-heading tracking-[0.25em] mb-4"
-        >
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gta-teal/40 bg-gta-teal/10 text-gta-teal text-xs font-heading tracking-[0.25em] mb-4">
           <Sparkles size={14} />
-          DAILY POSTS & LEAKS DISPATCH
-        </motion.div>
-        <motion.h1
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="font-heading text-5xl sm:text-7xl text-white tracking-wide mb-4"
-        >
+          NEWS, GUIDES &amp; VEHICLE DISPATCHES
+        </div>
+        <h1 className="font-heading text-5xl sm:text-7xl text-white tracking-wide mb-4">
           VICE CITY <span className="gradient-text">BLOG</span>
-        </motion.h1>
+        </h1>
         <p className="text-gray-400 text-sm sm:text-base leading-relaxed">
-          Daily dispatches from across Leonida. In-depth analysis of trailer details, verified cheat codes,
-          character breakdowns, and step-by-step game guides.
+          Articles covering Leonida regions, police vehicles, reported cheat codes, character dossiers, and practical GTA 6 guides.
         </p>
       </div>
 
@@ -161,32 +152,24 @@ export default function BlogClientPage({ posts, categories }) {
           <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[380px] sm:min-h-[440px]">
             {/* Visual Artwork Left Side (Main Hero Image) */}
             <div className="relative lg:col-span-7 min-h-[260px] sm:min-h-[340px] lg:min-h-full overflow-hidden">
-              <AnimatePresence mode="wait">
-                <motion.div
+              <div className="absolute inset-0">
+                <Image
                   key={COVER_SPOTLIGHTS[activeCoverIndex].coverImage}
-                  initial={{ opacity: 0, scale: 1.05 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{ duration: 0.4 }}
-                  className="absolute inset-0"
-                >
-                  <Image
-                    src={COVER_SPOTLIGHTS[activeCoverIndex].coverImage}
-                    alt={COVER_SPOTLIGHTS[activeCoverIndex].title}
-                    fill
-                    priority
-                    className="object-cover object-center brightness-[0.98] contrast-[1.05]"
-                    sizes="(max-width: 1024px) 100vw, 60vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-black/90" />
-                </motion.div>
-              </AnimatePresence>
+                  src={COVER_SPOTLIGHTS[activeCoverIndex].coverImage}
+                  alt={COVER_SPOTLIGHTS[activeCoverIndex].title}
+                  fill
+                  priority
+                  className="object-cover object-center brightness-[0.98] contrast-[1.05] transition-opacity duration-300"
+                  sizes="(max-width: 1024px) 100vw, 60vw"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-black/90" />
+              </div>
 
               {/* Cover Art Watermark Pill */}
               <div className="absolute top-4 left-4 z-20">
                 <span className="px-3 py-1 rounded-full text-[10px] sm:text-xs font-heading tracking-widest uppercase bg-black/75 backdrop-blur-md border border-gta-teal/50 text-gta-teal flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-gta-teal animate-ping" />
-                  OFFICIAL COVER ARTWORK
+                  <span className="w-2 h-2 rounded-full bg-gta-teal" />
+                  FEATURED DISPATCH ARTWORK
                 </span>
               </div>
             </div>

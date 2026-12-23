@@ -51,25 +51,25 @@ export default async function NewsPage() {
 
   const quickAlerts = [
     {
-      title: 'Launch Confirmed for Fall 2026',
-      desc: 'Rockstar Games and Take-Two have scheduled Grand Theft Auto VI for November 19, 2026, on PlayStation 5 and Xbox Series X/S.',
+      title: 'Released November 19, 2026',
+      desc: 'Rockstar Games launched Grand Theft Auto VI worldwide on November 19, 2026, for PlayStation 5 and Xbox Series X/S. No PC release date has been announced.',
       tag: 'OFFICIAL',
-      source: 'Rockstar Games Press Release',
+      source: 'Rockstar Games Newswire',
       href: '/blog/gta6-release-date-confirmed',
     },
     {
       title: 'Vice City & Leonida Setting',
-      desc: 'Trailer 1 confirmed the return to Vice City and the surrounding state of Leonida, showcasing the most immersive open world to date.',
-      tag: 'VERIFIED',
-      source: 'Official Trailer 1',
+      desc: 'Grand Theft Auto VI takes place in the fictional state of Leonida, anchored by Vice City alongside the Leonida Keys, Grassrivers, Port Gellhorn, Ambrosia, and Mount Kalaga National Park.',
+      tag: 'OFFICIAL',
+      source: 'Rockstar Games Official Site',
       href: '/map',
     },
     {
-      title: 'DualSense 5 Haptic Integration',
-      desc: 'Next-gen console mapping leverages adaptive triggers for realistic weapon recoil and dynamic vehicular throttle control.',
-      tag: 'TECH INTEL',
-      source: 'Sony PS5 Hardware Spec',
-      href: '/vehicles',
+      title: 'Platform & PC Status',
+      desc: 'Currently available on PlayStation 5 and Xbox Series X/S. Rockstar Games has not announced a PC release date or system requirements.',
+      tag: 'PLATFORMS',
+      source: 'Rockstar Games Official Site',
+      href: '/blog/gta6-release-date-confirmed',
     },
   ]
 

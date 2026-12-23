@@ -862,14 +862,16 @@ export default function MediumArticleEditor({
                 <div className="absolute bottom-5 left-5 right-5 z-20 flex items-end justify-between pointer-events-none">
                   <div className="space-y-1">
                     <span className="font-heading text-xs sm:text-sm tracking-widest text-gta-teal uppercase block drop-shadow font-semibold">
-                      {coverSubCaption || 'VICE CITY POLICE DEPARTMENT ARCHIVE // RECON PHOTO'}
+                      {coverSubCaption || 'EDITORIAL FEATURE // GTA 6 NEXA'}
                     </span>
                     <span className="font-heading text-2xl sm:text-3xl text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] font-bold block">
                       {coverMainCaption || `CASE FILE #${(post?.slug || 'DISPATCH').toUpperCase().slice(0, 10)}`}
                     </span>
                   </div>
                   <span className="hidden sm:inline-block px-3 py-1 rounded bg-black/80 border border-gta-pink/50 text-gta-pink font-heading text-xs tracking-widest uppercase backdrop-blur-md">
-                    OFFICIAL INTEL
+                    {/ai-generated/i.test(coverSubCaption || '')
+                      ? 'AI ILLUSTRATION'
+                      : 'EDITORIAL COVER'}
                   </span>
                 </div>
               </div>

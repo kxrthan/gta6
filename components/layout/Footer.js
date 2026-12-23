@@ -57,11 +57,11 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-gray-400 text-sm leading-relaxed mb-5 max-w-md font-body">
-              The premier independent destination for daily Grand Theft Auto VI news, verified cheat codes,
-              interactive map exploration, and comprehensive guides for Leonida and Vice City.
+              The premier independent destination for Grand Theft Auto VI news, reported PS5 &amp; Xbox cheat codes,
+              interactive fan-map exploration, and guides for Leonida and Vice City.
             </p>
-            <div className="text-xs text-gray-500 border border-gta-border/60 rounded-xl p-4 bg-gta-card/40 max-w-md font-body">
-              ⚠️ <strong className="text-gray-400">Fan Site Disclaimer:</strong> This is an unofficial fan site.
+            <div className="text-xs text-gray-400 border border-gta-border/60 rounded-xl p-4 bg-gta-card/40 max-w-md font-body">
+              ⚠️ <strong className="text-gray-200">Fan Site Disclaimer:</strong> This is an unofficial fan site.
               Not affiliated with, endorsed by, or connected to Rockstar Games, Take-Two Interactive, or any of their
               subsidiaries. Grand Theft Auto and GTA VI are registered trademarks of Take-Two Interactive.
             </div>
@@ -88,7 +88,7 @@ export default function Footer() {
 
           {/* Page Links + Social */}
           <div>
-            <h3 className="font-heading text-lg text-gta-purple mb-4 tracking-wider uppercase">
+            <h3 className="font-heading text-lg text-purple-400 mb-4 tracking-wider uppercase">
               NETWORK
             </h3>
             <ul className="space-y-2.5 mb-6 font-body">
@@ -143,10 +143,10 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-gta-border/60 mt-12 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 font-body">
-          <p className="text-gray-500 text-xs text-center sm:text-left">
+          <p className="text-gray-400 text-xs text-center sm:text-left">
             © {new Date().getFullYear()} GTA 6 Nexa · Built for Vice City Fans Worldwide.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-gray-500 font-heading tracking-wider">
+          <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-gray-400 font-heading tracking-wider">
             <Link href="/privacy-policy" className="hover:text-gta-teal transition-colors">
               PRIVACY POLICY
             </Link>

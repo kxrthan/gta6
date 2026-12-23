@@ -3,18 +3,16 @@ import { SITE_NAME, SITE_URL } from '@/lib/site'
 import BlogClientPage from './BlogClientPage'
 
 export const metadata = {
-  title: {
-    absolute: 'GTA 6 Blog & Daily Dispatches | News, Guides & Vice City Intel',
-  },
+  title: 'GTA 6 Blog: Latest News, Guides & Updates',
   description:
-    'Read the latest daily GTA 6 blog posts, trailer analysis, mission guides, and Vice City gameplay tips from verified sources.',
+    'Read the latest GTA 6 blog posts, news updates, vehicle deep dives, map guides, and Vice City tips from GTA 6 Nexa.',
   alternates: {
     canonical: `${SITE_URL}/blog`,
   },
   openGraph: {
-    title: 'GTA 6 Blog & Daily Dispatches | News, Guides & Vice City Intel',
+    title: `GTA 6 Blog: Latest News, Guides & Updates | ${SITE_NAME}`,
     description:
-      'Read the latest daily GTA 6 blog posts, trailer analysis, mission guides, and Vice City gameplay tips from verified sources.',
+      'Read the latest GTA 6 blog posts, news updates, vehicle deep dives, map guides, and Vice City tips from GTA 6 Nexa.',
     url: `${SITE_URL}/blog`,
     siteName: SITE_NAME,
     locale: 'en_US',
@@ -30,9 +28,9 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'GTA 6 Blog & Daily Dispatches | News, Guides & Vice City Intel',
+    title: `GTA 6 Blog: Latest News, Guides & Updates | ${SITE_NAME}`,
     description:
-      'Read the latest daily GTA 6 blog posts, trailer analysis, mission guides, and Vice City gameplay tips from verified sources.',
+      'Read the latest GTA 6 blog posts, news updates, vehicle deep dives, map guides, and Vice City tips from GTA 6 Nexa.',
     images: ['/images/posts/map-coords.jpg'],
   },
 }
