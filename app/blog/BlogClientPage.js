@@ -1,10 +1,13 @@
 'use client'
 import { Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
 import PostCard from '@/components/ui/PostCard'
 import { Search, Tag as TagIcon, X, Sparkles, ArrowRight } from 'lucide-react'
+
+const FALLBACK_COVER_IMAGE = '/images/posts/map-coords.jpg'
 
 const COVER_SPOTLIGHTS = [
   {
@@ -19,7 +22,7 @@ const COVER_SPOTLIGHTS = [
     title: 'GTA 6 Map Locations and Their Real-Life Inspirations',
     slug: 'gta-6-map-locations',
     category: 'Guides',
-    coverImage: '/images/posts/gta-6-map-locations.webp',
+    coverImage: 'https://juvgowujroxojhpzjsbh.supabase.co/storage/v1/object/public/blog-media/gta-6-map-locations.webp',
     tagline: 'LEONIDA & FLORIDA PARALLELS',
     excerpt: 'Explore Vice City landmarks and Leonida regions alongside the real-world Florida locations that inspired them.',
   },
@@ -52,12 +55,31 @@ function BlogSearchParamSync({ onQuerySync }) {
 
 export default function BlogClientPage({ posts, categories }) {
   const [activeCoverIndex, setActiveCoverIndex] = useState(0)
+  const [failedCovers, setFailedCovers] = useState({})
   const [search, setSearch] = useState('')
   const deferredSearch = useDeferredValue(search)
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [selectedTag, setSelectedTag] = useState(null)
   const [currentPage, setCurrentPage] = useState(1)
   const postsPerPage = 6
+
+  // Resolve spotlight cover URLs from live DB posts when available, with graceful fallback on error
+  const spotlights = useMemo(
+    () =>
+      COVER_SPOTLIGHTS.map((item) => {
+        const matchedPost = posts.find((p) => p.slug === item.slug)
+        const resolvedUrl = matchedPost?.coverImage || item.coverImage
+        return {
+          ...item,
+          coverImage: failedCovers[item.slug] ? FALLBACK_COVER_IMAGE : resolvedUrl,
+        }
+      }),
+    [posts, failedCovers]
+  )
+
+  const handleCoverError = useCallback((slug) => {
+    setFailedCovers((prev) => (prev[slug] ? prev : { ...prev, [slug]: true }))
+  }, [])
 
   const handleUrlQuerySync = useCallback((nextQuery) => {
     setSearch(nextQuery)
@@ -128,19 +150,28 @@ export default function BlogClientPage({ posts, categories }) {
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <Suspense fallback={null}>
         <BlogSearchParamSync onQuerySync={handleUrlQuerySync} />
       </Suspense>
       {/* Header Banner */}
       <div className="text-center max-w-3xl mx-auto mb-12">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gta-teal/40 bg-gta-teal/10 text-gta-teal text-xs font-heading tracking-[0.25em] mb-4">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gta-teal/40 bg-gta-teal/10 text-gta-teal text-xs font-heading tracking-[0.25em] mb-4"
+        >
           <Sparkles size={14} />
           NEWS, GUIDES &amp; VEHICLE DISPATCHES
-        </div>
-        <h1 className="font-heading text-5xl sm:text-7xl text-white tracking-wide mb-4">
+        </motion.div>
+        <motion.h1
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="font-heading text-5xl sm:text-7xl text-white tracking-wide mb-4"
+        >
           VICE CITY <span className="gradient-text">BLOG</span>
-        </h1>
+        </motion.h1>
         <p className="text-gray-400 text-sm sm:text-base leading-relaxed">
           Articles covering Leonida regions, police vehicles, reported cheat codes, character dossiers, and practical GTA 6 guides.
         </p>
@@ -152,23 +183,32 @@ export default function BlogClientPage({ posts, categories }) {
           <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[380px] sm:min-h-[440px]">
             {/* Visual Artwork Left Side (Main Hero Image) */}
             <div className="relative lg:col-span-7 min-h-[260px] sm:min-h-[340px] lg:min-h-full overflow-hidden">
-              <div className="absolute inset-0">
-                <Image
-                  key={COVER_SPOTLIGHTS[activeCoverIndex].coverImage}
-                  src={COVER_SPOTLIGHTS[activeCoverIndex].coverImage}
-                  alt={COVER_SPOTLIGHTS[activeCoverIndex].title}
-                  fill
-                  priority
-                  className="object-cover object-center brightness-[0.98] contrast-[1.05] transition-opacity duration-300"
-                  sizes="(max-width: 1024px) 100vw, 60vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-black/90" />
-              </div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={spotlights[activeCoverIndex].coverImage}
+                  initial={{ opacity: 0, scale: 1.05 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.4 }}
+                  className="absolute inset-0"
+                >
+                  <Image
+                    src={spotlights[activeCoverIndex].coverImage}
+                    alt={spotlights[activeCoverIndex].title}
+                    fill
+                    priority
+                    onError={() => handleCoverError(spotlights[activeCoverIndex].slug)}
+                    className="object-cover object-center brightness-[0.98] contrast-[1.05]"
+                    sizes="(max-width: 1024px) 100vw, 60vw"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-black/90" />
+                </motion.div>
+              </AnimatePresence>
 
               {/* Cover Art Watermark Pill */}
               <div className="absolute top-4 left-4 z-20">
                 <span className="px-3 py-1 rounded-full text-[10px] sm:text-xs font-heading tracking-widest uppercase bg-black/75 backdrop-blur-md border border-gta-teal/50 text-gta-teal flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-gta-teal" />
+                  <span className="w-2 h-2 rounded-full bg-gta-teal animate-ping" />
                   FEATURED DISPATCH ARTWORK
                 </span>
               </div>
@@ -179,7 +219,7 @@ export default function BlogClientPage({ posts, categories }) {
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <span className="text-[10px] font-heading tracking-widest px-2.5 py-1 rounded bg-gta-pink/20 text-gta-pink border border-gta-pink/40 uppercase">
-                    {COVER_SPOTLIGHTS[activeCoverIndex].category}
+                    {spotlights[activeCoverIndex].category}
                   </span>
                   <span className="text-xs text-gta-teal font-heading tracking-wider">
                     FEATURED STORY #{activeCoverIndex + 1}
@@ -187,19 +227,19 @@ export default function BlogClientPage({ posts, categories }) {
                 </div>
 
                 <div className="text-[11px] font-mono text-gray-400 uppercase tracking-widest mb-2">
-                  {COVER_SPOTLIGHTS[activeCoverIndex].tagline}
+                  {spotlights[activeCoverIndex].tagline}
                 </div>
 
                 <h2 className="font-heading text-2xl sm:text-3xl text-white mb-3 leading-snug">
-                  {COVER_SPOTLIGHTS[activeCoverIndex].title}
+                  {spotlights[activeCoverIndex].title}
                 </h2>
 
                 <p className="text-xs sm:text-sm text-gray-300 font-body leading-relaxed mb-6">
-                  {COVER_SPOTLIGHTS[activeCoverIndex].excerpt}
+                  {spotlights[activeCoverIndex].excerpt}
                 </p>
 
                 <Link
-                  href={`/blog/${COVER_SPOTLIGHTS[activeCoverIndex].slug}`}
+                  href={`/blog/${spotlights[activeCoverIndex].slug}`}
                   className="inline-flex items-center gap-2 gta-btn-primary py-2.5 px-5 text-sm uppercase tracking-wider"
                 >
                   <span>READ INTEL DISPATCH</span>
@@ -213,11 +253,11 @@ export default function BlogClientPage({ posts, categories }) {
                   SELECT COVER ARTWORK:
                 </div>
                 <div className="grid grid-cols-3 gap-2">
-                  {COVER_SPOTLIGHTS.map((item, idx) => {
+                  {spotlights.map((item, idx) => {
                     const isSelected = activeCoverIndex === idx
                     return (
                       <button
-                        key={item.coverImage}
+                        key={item.slug}
                         type="button"
                         onClick={() => setActiveCoverIndex(idx)}
                         className={`group relative h-16 sm:h-20 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
@@ -231,6 +271,7 @@ export default function BlogClientPage({ posts, categories }) {
                           src={item.coverImage}
                           alt={item.title}
                           fill
+                          onError={() => handleCoverError(item.slug)}
                           className="object-cover"
                           sizes="150px"
                         />
@@ -405,5 +446,6 @@ export default function BlogClientPage({ posts, categories }) {
         </div>
       )}
     </div>
+    </MotionConfig>
   )
 }

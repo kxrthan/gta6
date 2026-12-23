@@ -76,7 +76,7 @@ export default function HeroSection() {
           transition={{ duration: 0.5 }}
           className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-black/80 border border-gta-teal/60 backdrop-blur-md mb-4 shadow-[0_0_15px_rgba(0,229,255,0.3)]"
         >
-          <span className="w-2 h-2 rounded-full bg-gta-teal" />
+          <span className="w-2 h-2 rounded-full bg-gta-teal animate-ping" />
           <span className="font-heading text-xs sm:text-sm tracking-[0.25em] text-gta-teal neon-text-teal">
             LEONIDA STATE · VICE CITY METRO
           </span>
@@ -158,10 +158,12 @@ export default function HeroSection() {
       </motion.div>
 
       {/* Floating Vice City Minimap Radar Widget in Corner (Clickable to Pop Open Map) */}
-      <button
+      <motion.button
         type="button"
         onClick={() => openMap()}
-        className="hidden lg:flex fixed bottom-8 right-8 z-40 items-center gap-3 bg-black/90 backdrop-blur-md p-2.5 rounded-full border border-gta-teal/60 shadow-[0_0_25px_rgba(0,229,255,0.4)] hover:border-gta-pink hover:shadow-[0_0_30px_rgba(255,46,136,0.5)] hover:scale-105 active:scale-95 transition-all cursor-pointer group text-left"
+        whileHover={{ scale: 1.06 }}
+        whileTap={{ scale: 0.95 }}
+        className="hidden lg:flex fixed bottom-8 right-8 z-40 items-center gap-3 bg-black/90 backdrop-blur-md p-2.5 rounded-full border border-gta-teal/60 shadow-[0_0_25px_rgba(0,229,255,0.4)] hover:border-gta-pink hover:shadow-[0_0_30px_rgba(255,46,136,0.5)] transition-all cursor-pointer group text-left"
         aria-label="Open Interactive GTA Map"
       >
         <div className="relative w-14 h-14 rounded-full border-2 border-gta-teal group-hover:border-gta-pink overflow-hidden bg-gta-dark flex items-center justify-center transition-colors">
@@ -178,14 +180,14 @@ export default function HeroSection() {
         </div>
         <div className="pr-3 text-left">
           <div className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-gta-teal" />
+            <span className="w-1.5 h-1.5 rounded-full bg-gta-teal animate-ping" />
             <span className="text-[10px] font-heading tracking-widest text-gta-teal group-hover:text-gta-pink transition-colors">
               CLICK TO OPEN MAP [M]
             </span>
           </div>
           <div className="text-[9px] text-gray-400 font-mono">LEONIDA RADAR · FAN MAP</div>
         </div>
-      </button>
+      </motion.button>
 
       {/* Scroll Down Indicator */}
       <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1 text-gray-400 hover:text-white transition-colors cursor-pointer">

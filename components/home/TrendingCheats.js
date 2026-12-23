@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { motion } from 'framer-motion'
 import { Copy, Check, Flame, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { useToast } from '@/components/ui/Toast'
@@ -37,10 +38,15 @@ export default function TrendingCheats({ cheats = [] }) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {cheats.slice(0, 4).map((cheat) => (
-          <div
+        {cheats.slice(0, 4).map((cheat, i) => (
+          <motion.div
             key={cheat.id}
-            className="bg-gta-card/90 border border-gta-border/80 hover:border-gta-orange/60 hover:-translate-y-1 rounded-xl p-5 flex flex-col justify-between transition-all duration-300 shadow-lg hover:shadow-[0_10px_30px_rgba(255,138,61,0.15)]"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.08 }}
+            whileHover={{ y: -4 }}
+            className="bg-gta-card/90 border border-gta-border/80 hover:border-gta-orange/60 rounded-xl p-5 flex flex-col justify-between transition-all duration-300 shadow-lg hover:shadow-[0_10px_30px_rgba(255,138,61,0.15)]"
           >
             <div>
               <div className="flex items-center justify-between mb-2">
@@ -82,7 +88,7 @@ export default function TrendingCheats({ cheats = [] }) {
                 )
               })}
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
     </section>

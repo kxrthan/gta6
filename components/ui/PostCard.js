@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { motion } from 'framer-motion'
 import { Calendar, Clock, User, ArrowRight, Sparkles } from 'lucide-react'
 
 const categoryColors = {
@@ -18,8 +19,10 @@ export default function PostCard({ post, featured = false }) {
   const colorClass = categoryColors[post.category] || categoryColors.default
 
   return (
-    <article
-      className={`card-gta group border border-gta-border/80 hover:border-gta-pink/50 hover:-translate-y-1 transition-all duration-300 shadow-xl ${
+    <motion.article
+      whileHover={{ y: -5 }}
+      transition={{ duration: 0.2 }}
+      className={`card-gta group border border-gta-border/80 hover:border-gta-pink/50 transition-all duration-300 shadow-xl ${
         featured ? 'md:flex md:items-stretch overflow-hidden' : ''
       }`}
     >
@@ -129,6 +132,6 @@ export default function PostCard({ post, featured = false }) {
           </Link>
         </div>
       </div>
-    </article>
+    </motion.article>
   )
 }

@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { motion } from 'framer-motion'
 import {
   ArrowRight,
   Navigation,
@@ -75,7 +76,8 @@ export default function LandingCategories() {
   return (
     <div className="space-y-8">
       {/* Tactical Radar Feature Preview Banner on Landing Page */}
-      <div
+      <motion.div
+        whileHover={{ scale: 1.01 }}
         onClick={() => openMap()}
         role="button"
         tabIndex={0}
@@ -85,7 +87,7 @@ export default function LandingCategories() {
             openMap()
           }
         }}
-        className="cursor-pointer relative overflow-hidden rounded-2xl border-2 border-gta-teal/60 bg-gradient-to-r from-[#070b1a] via-[#150a24] to-[#070b1a] p-6 sm:p-8 shadow-[0_0_35px_rgba(0,229,255,0.2)] group transition-transform hover:scale-[1.01]"
+        className="cursor-pointer relative overflow-hidden rounded-2xl border-2 border-gta-teal/60 bg-gradient-to-r from-[#070b1a] via-[#150a24] to-[#070b1a] p-6 sm:p-8 shadow-[0_0_35px_rgba(0,229,255,0.2)] group"
       >
         <div className="absolute inset-0 retro-grid opacity-25 pointer-events-none" />
         <div className="absolute -right-16 -top-16 w-64 h-64 bg-gta-teal/15 rounded-full blur-3xl pointer-events-none group-hover:bg-gta-pink/20 transition-all duration-500" />
@@ -130,7 +132,7 @@ export default function LandingCategories() {
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Grid of Sector Categories */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -140,7 +142,7 @@ export default function LandingCategories() {
 
           if (isMap) {
             return (
-              <div key={cat.name} className="transition-transform hover:-translate-y-1">
+              <motion.div key={cat.name} whileHover={{ y: -4 }}>
                 <Link
                   href="/map"
                   onClick={(e) => {
@@ -154,6 +156,7 @@ export default function LandingCategories() {
                   <div className="flex items-start gap-4">
                     <div className={`p-3.5 rounded-lg ${cat.bg} ${cat.color} group-hover:scale-110 transition-transform duration-300 relative`}>
                       <Icon size={24} />
+                      <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-gta-teal animate-ping" />
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-1.5">
@@ -174,7 +177,7 @@ export default function LandingCategories() {
                     </div>
                   </div>
                 </Link>
-              </div>
+              </motion.div>
             )
           }
 
